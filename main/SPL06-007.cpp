@@ -12,21 +12,25 @@ SPL06_007::SPL06_007( char _addr ){
 	_traw = 0;
 }
 
-// Addr. 0x06 PM_RATE Bits 6-4:    110  - 64 measurements pr. sec.
-//            PM_PRC  Bis  3-0:    0011 - 8 times oversampling
-
-// Addr. 0x08 MEAS_CTRL Bits 2-0:  111  - Continuous pressure and temperature measurement
+//// Addr. 0x06 PM_RATE Bits 6-4:    110  - 64 measurements pr. sec.
+////            PM_PRC  Bis  3-0:    0011 - 8 times oversampling
+// Addr. 0x06 PM_RATE Bits 6-4:    111  - 128 measurements pr. sec.
+//            PM_PRC  Bits 3-0:    0010 - 4 times oversampling, 8.4 ms per measurement
 
 bool SPL06_007::begin() {
-	// ---- Oversampling of >8x for temperature or pressuse requires FIFO operational mode which is not implemented ---
-	// ---- Use rates of 8x or less until feature is implemented ---
+	//	// ---- Oversampling of >8x for temperature or pressuse requires FIFO operational mode which is not implemented ---
+	//	// ---- Use rates of 8x or less until feature is implemented ---
+		// ---- Oversampling of >8x requires P_SHIFT / T_SHIFT in CFG_REG (0x09), not set here ---
+		// ---- Use rates of 8x or less unless CFG_REG is changed accordingly ---
 	errors = 0;
 
-	i2c_write_uint8( 0X06, 0x72);	// Pressure    7=128 samples per second and 3 = 8x oversampling 128/8 = 16 mS
-	i2c_write_uint8( 0X07, 0X80);	// Temperature 0=1   sample  per second and 0 = no oversampling
-	i2c_write_uint8( 0X08, 0B0111);	// continuous temp and pressure measurement
-	i2c_write_uint8( 0X09, 0x00);	// FIFO Pressure measurement
-
+	//	i2c_write_uint8( 0X06, 0x72);	// Pressure    7=128 samples per second and 3 = 8x oversampling 128/8 = 16 mS
+		i2c_write_uint8( 0X06, 0x72);	// PRS_CFG : PM_RATE 111 = 128 measurements per second, PM_PRC 0010 = 4x oversampling (8.4 ms per measurement)
+	//	i2c_write_uint8( 0X07, 0X80);	// Temperature 0=1   sample  per second and 0 = no oversampling
+		i2c_write_uint8( 0X07, 0X80);	// TMP_CFG : TMP_EXT 1 = external sensor (MEMS element), TMP_RATE 000 = 1 measurement per second, TMP_PRC 000 = single (3.6 ms)
+		i2c_write_uint8( 0X08, 0B0111);	// continuous temp and pressure measurement
+	//	i2c_write_uint8( 0X09, 0x00);	// FIFO Pressure measurement
+		i2c_write_uint8( 0X09, 0x00);	// CFG_REG : no interrupt, no result shift (P_SHIFT and T_SHIFT needed only above 8x), FIFO disabled
 	errors = 0x81;
 	for(int i=0; i<10; i++ ){
 		int8_t status = i2c_read_uint8( 0x08 );

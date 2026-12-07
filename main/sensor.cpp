@@ -1062,7 +1062,6 @@ void MagdwickUpdateIMU(	float dt, float Beta, float gx, float gy, float gz, floa
 void MahonyUpdateIMU(float dt, float gxraw, float gyraw, float gzraw, float ax, float ay, float az, float &AccelGravModule ) {
 
 #define Nlimit 0.15 // stability criteria for gravity estimation from accels in m/s²
-#define Kp 0.7 // proportional feedback to sync quaternion
 
 #define Gyroprimlimit 0.3
 
@@ -1075,7 +1074,7 @@ float halfex = 0.0;
 float halfey = 0.0;
 float halfez = 0.0;
 float qa, qb, qc;
-float dynKi = Kp/10;
+float dynKi = dynKp/10;
 
 	// Estimate direction of gravity from IMU quaternion
 	halfvx = q1 * q3 - q0 * q2;
@@ -1843,7 +1842,7 @@ static void processIMU(void *pvParameters)
 			XCVtemp (temperature inside vario) divide by 10 to get °C,
 			PeriodVelbi Baro Inertial period divide by 10 to get seconds),
 			VztotbiN Vztotbi N A/B filter divide by 10 to get value,
-			MagdwickBeta divide by ten to get value,
+			MagdwickBeta divide by 10000 to get value,
 			ALTbiN ALTbi N A/B filter divide by 10 to get value,
 			TASbiN TASbi N A/B filter divide by 10 to get value,
 			Bias_AoB divide by 1000 to get rad				
@@ -1860,9 +1859,9 @@ static void processIMU(void *pvParameters)
 			WbiPrim divide by 100 to get m/s²,
 			RTKNproj divide by 1000 to get m,
 			RTKEproj divide by 1000 to get m,
-			RTKDproj divide by 1000 to get m,
+			RTKDproj divide by 1000 to get m, in fact -RTKUproj is sent
 			RTKheading divide by 10 to get degre,
-			ALTbi divide by 100 to get cm,
+			ALTbi divide by 100 to get m,
 			DHeading divide by 1000 to get rad,
 			PSerr.ABfilt() in tenth Pa,
 			PseudoHeadingPrim divide by 100000 to get rad/s,
