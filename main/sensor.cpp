@@ -209,7 +209,7 @@ float deltaAccelModule = 0.0;	// accel module alfa/beta filter for gyro stabilit
 float AccelModulePrimFilt = 0.0;
 float AccelModuleFilt = 0.0;
 float AccelModulePrimLevel = 0.0;
-float dynKp = 0.1;
+// dynKp deplace dans Mahony.cpp (etape 3a.2, 07/12/2026)
 float DynPeriodVelbi = 8.0;
 float DynPeriodVelbiLow = 2.0;
 float WingLoad = 40.0;
@@ -232,18 +232,20 @@ mpud::float_axes_t gyroCorr;
 static float GravityModule = 0.0;
 static float AccelGravModuleFilt = 0.0;
 static int32_t gyrobiastemptimer = 0;
-static float integralFBx = 0.0;
-static float integralFBy = 0.0;
-static float integralFBz = 0.0;
+// integralFBx, integralFBy, integralFBz deplaces dans Mahony.cpp (etape 3a.2, 07/12/2026)
 static float Pitch = 0.0;
 static float Roll = 0.0;
 static float RollModule = 0.0;
 static float RollModuleLevel = 0.0;
 static float Yaw = 0.0;
-static float q0 = 1.0;
-static float q1 = 0.0;
-static float q2 = 0.0;
-static float q3 = 0.0;
+//static float q0 = 1.0; // static retire : partage avec Magdwick.cpp et Mahony.cpp (etape 3a.2, 07/12/2026)
+float q0 = 1.0;
+//static float q1 = 0.0; // static retire : partage avec Magdwick.cpp et Mahony.cpp (etape 3a.2, 07/12/2026)
+float q1 = 0.0;
+//static float q2 = 0.0; // static retire : partage avec Magdwick.cpp et Mahony.cpp (etape 3a.2, 07/12/2026)
+float q2 = 0.0;
+//static float q3 = 0.0; // static retire : partage avec Magdwick.cpp et Mahony.cpp (etape 3a.2, 07/12/2026)
+float q3 = 0.0;
 static float BiasQuatGx = 0.0;
 static float BiasQuatGy = 0.0;
 static float BiasQuatGz = 0.0;
@@ -790,165 +792,8 @@ void audioTask(void *pvParameters){
 	}
 }
 
-void MagdwickUpdateIMU(	float dt, float Beta, float gx, float gy, float gz, float ax, float ay, float az, float &AccelGravModule ) {
-
-	float  recipNorm;
-	float s0, s1, s2, s3;
-	float qDot1, qDot2, qDot3, qDot4;
-	float _2q0, _2q1, _2q2, _2q3, _4q0, _4q1, _4q2, _8q1, _8q2, q0q0, q1q1, q2q2, q3q3;
-
-	// Rate of change of quaternion from gyroscope
-	qDot1 = 0.5 * (-q1 * gx - q2 * gy - q3 * gz);
-	qDot2 = 0.5 * (q0 * gx + q2 * gz - q3 * gy);
-	qDot3 = 0.5 * (q0 * gy - q1 * gz + q3 * gx);
-	qDot4 = 0.5 * (q0 * gz + q1 * gy - q2 * gx);
-
-	// Compute feedback only if accelerometer measurement valid (avoids NaN in accelerometer normalisation)
-	AccelGravModule = sqrt(ax * ax + ay * ay + az * az);
-	if ( AccelGravModule != 0.0 ) {
-		recipNorm = 1.0 / AccelGravModule;
-		// Normalise accelerometer measurement
-		ax = ax * recipNorm;
-		ay = ay * recipNorm;
-		az = az * recipNorm;
-		// Auxiliary variables to avoid repeated arithmetic
-		_2q0 = 2.0 * q0;
-		_2q1 = 2.0 * q1;
-		_2q2 = 2.0 * q2;
-		_2q3 = 2.0 * q3;
-		_4q0 = 4.0 * q0;
-		_4q1 = 4.0 * q1;
-		_4q2 = 4.0 * q2;
-		_8q1 = 8.0 * q1;
-		_8q2 = 8.0 * q2;
-		q0q0 = q0 * q0;
-		q1q1 = q1 * q1;
-		q2q2 = q2 * q2;
-		q3q3 = q3 * q3;
-		// Gradient decent algorithm corrective step
-		s0 = _4q0 * q2q2 + _2q2 * ax + _4q0 * q1q1 - _2q1 * ay;
-		s1 = _4q1 * q3q3 - _2q3 * ax + 4.0 * q0q0 * q1 - _2q0 * ay - _4q1 + _8q1 * q1q1 + _8q1 * q2q2 + _4q1 * az;
-		s2 = 4.0 * q0q0 * q2 + _2q0 * ax + _4q2 * q3q3 - _2q3 * ay - _4q2 + _8q2 * q1q1 + _8q2 * q2q2 + _4q2 * az;
-		s3 = 4.0 * q1q1 * q3 - _2q1 * ax + 4.0 * q2q2 * q3 - _2q2 * ay;
-		if ( (s0 + s1 + s2 + s3) != 0 ) {
-			// normalise step magnitude
-			recipNorm = 1.0 / sqrt(s0 * s0 + s1 * s1 + s2 * s2 + s3 * s3);
-			s0 = s0 * recipNorm;
-			s1 = s1 * recipNorm;
-			s2 = s2 * recipNorm;
-			s3 = s3 * recipNorm;
-		}
-		// Apply feedback step
-		qDot1 = qDot1 - Beta * s0;
-		qDot2 = qDot2 - Beta * s1;
-		qDot3 = qDot3 - Beta * s2;
-		qDot4 = qDot4 - Beta * s3;
-	}
-	// Integrate rate of change of quaternion
-	q0 = q0 + qDot1 * dt;
-	q1 = q1 + qDot2 * dt;
-	q2 = q2 + qDot3 * dt;
-	q3 = q3 + qDot4 * dt;
-
-	// Normalise quaternion*/
-	if ( (q0 * q1 * q2 * q3) != 0 ) {
-		recipNorm = 1.0 / sqrt( q0 * q0 + q1 * q1 + q2 * q2 + q3 * q3 );
-	} else {
-		recipNorm = 1.0;
-	}
-	q0 = q0 * recipNorm;
-	q1 = q1 * recipNorm;
-	q2 = q2 * recipNorm;
-	q3 = q3 * recipNorm;
-}
-
-
-void MahonyUpdateIMU(float dt, float gxraw, float gyraw, float gzraw, float ax, float ay, float az, float &AccelGravModule ) {
-
-#define Nlimit 0.15 // stability criteria for gravity estimation from accels in m/s²
-
-#define Gyroprimlimit 0.3
-
-float gx, gy, gz;
-float QuatModule, recipNorm;
-float halfvx = 0.0;
-float halfvy = 0.0;
-float halfvz = 0.0;
-float halfex = 0.0;
-float halfey = 0.0;
-float halfez = 0.0;
-float qa, qb, qc;
-float dynKi = dynKp/10;
-
-	// Estimate direction of gravity from IMU quaternion
-	halfvx = q1 * q3 - q0 * q2;
-	halfvy = q0 * q1 + q2 * q3;
-	halfvz = q0 * q0 - 0.5 + q3 * q3;
-
-	// Update IMU quaternion
-	// IMU quaternion is updated by integrating rate of change (gyro)
-	// gyros are corrected using estimated bias and estimaded error with vertical from accelerometer (gravity)
-	//
-	// correct raw gyro with estimated gyro bias
-	gx = gxraw;// + Bias_Gx; // error on x should be added to gyro
-	gy = gyraw;// + Bias_Gy; // error on y should be added to gyro
-	gz = gzraw;// + Bias_Gz; // error on z should be added to gyro
-	
-	// Compute feedback error only if accelerometer measurement is valid (avoids NaN in accelerometer normalisation)
-	AccelGravModule = sqrt( ax * ax + ay * ay + az * az );
-	if ( AccelGravModule != 0.0) {
-		// gyro should be corrected using error between vertical from IMU quaternion and observered vertical from accels.
-		// gyro correction is performed with PI feedback using Kp and Ki (proportional & integral) coefficients.
-
-		dynKp = Mahonykp; 
-		dynKi = Mahonykp/10;
-		
-		// Normalise accelerometer measurement
-		recipNorm = 1.0 / AccelGravModule;
-		ax *=recipNorm;
-		ay *=recipNorm;
-		az *=recipNorm;
-		// Estimate error between vertical from IMU quaternion and vertical from accels. Error is sum of cross product between Quaternion and accels gravity estimations
-		halfex = (ay * halfvz - az * halfvy);
-		halfey = (az * halfvx - ax * halfvz);
-		halfez = (ax * halfvy - ay * halfvx);
-		// integral feedback
-		integralFBx = integralFBx + dynKi * halfex * dt;
-		integralFBy = integralFBy + dynKi * halfey * dt;
-		integralFBz = integralFBz + dynKi * halfez * dt;
-		// apply integral feedback to gyros
-		gx = gx + integralFBx; 
-		gy = gy + integralFBy;
-		// gz = gz + integralFBz; // do not integrate error on the z axis
-		// Apply proportional feedback to gyros
-		gx = gx + dynKp * halfex;
-		gy = gy + dynKp * halfey;
-		gz = gz + dynKp * halfez;
-	}
-
-	// Integrate rate of change of IMU quaternion
-	gx = gx * 0.5 * dt;
-	gy = gy * 0.5 * dt;
-	gz = gz * 0.5 * dt;
-	qa = q0;
-	qb = q1;
-	qc = q2;
-	q0 +=(-qb * gx - qc * gy - q3 * gz);
-	q1 += (qa * gx + qc * gz - q3 * gy);
-	q2 += (qa * gy - qb * gz + q3 * gx);
-	q3 += (qa * gz + qb * gy - qc * gx);
-
-	// Normalise IMU quaternion
-	QuatModule = sqrt(q0 * q0 + q1 * q1 + q2 * q2 + q3 * q3);
-	if ( QuatModule != 0.0) {	
-		recipNorm = 1.0 / QuatModule;	
-		q0 *= recipNorm;
-		q1 *= recipNorm;
-		q2 *= recipNorm;
-		q3 *= recipNorm;
-	}
-
-}
+// MagdwickUpdateIMU deplacee dans Magdwick.cpp, MahonyUpdateIMU dans Mahony.cpp (etape 3a.2, 07/12/2026)
+#include "Attitude.h"
 
 static void processIMU(void *pvParameters)
 {
