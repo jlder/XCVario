@@ -1,0 +1,129 @@
+/*
+ * FusionCore.h
+ *
+ * Etape 3a.3.1 du fil "Code Vario restructuration" (09/12/2026).
+ * Calcul de processIMU (40 Hz) deplace a l'identique depuis sensor.cpp (version 6a2c557) :
+ *   - FusionImuInit()  : initialisations faites avant la boucle (lignes 807-830, 835-938, 961-962) ;
+ *   - FusionImuGyro()  : traitement d'une mesure gyro valide (lignes 973-1012) ;
+ *   - FusionImuAccel() : traitement d'une mesure accel valide (lignes 1019-1032) ;
+ *   - FusionImuStep()  : modules, attitude, baro-inertiel, biais et gravite sol, calibration (lignes 1035-1436).
+ * processIMU (sensor.cpp) garde la lecture du MPU, les trames $I/$S1/$S2/$S3 et la cadence.
+ *
+ * Ce fichier n'inclut volontairement aucun en-tete, comme FusionFilters.h : il est inclus
+ * apres les memes #include que sensor.cpp (types mpud, AlphaBeta, SetGet, LowPassFilter).
+ * Les variables restent definies dans sensor.cpp ; elles sont seulement declarees ici.
+ */
+
+#ifndef FUSIONCORE_H
+#define FUSIONCORE_H
+
+// deplace depuis sensor.cpp (ligne 539)
+#define GYRO_FS (mpud::GYRO_FS_250DPS)
+
+// Variables de sensor.cpp utilisees par FusionCore.cpp.
+// Celles deja declarees dans sensor.h ou Attitude.h ne sont pas repetees.
+extern float              AccelGravModuleFilt;  // static retire dans sensor.cpp
+extern float              BiasQuatGx;  // static retire dans sensor.cpp
+extern float              BiasQuatGy;  // static retire dans sensor.cpp
+extern float              BiasQuatGz;  // static retire dans sensor.cpp
+extern float              GRAVITY;  // static retire dans sensor.cpp
+extern float              GravityModule;  // static retire dans sensor.cpp
+extern float              Pitch;  // static retire dans sensor.cpp
+extern float              Rhocorr;  // static retire dans sensor.cpp
+extern float              Roll;  // static retire dans sensor.cpp
+extern float              RollModule;  // static retire dans sensor.cpp
+extern float              RollModuleLevel;  // static retire dans sensor.cpp
+extern float              TASbiSquare;  // static retire dans sensor.cpp
+extern float              Ubi;  // static retire dans sensor.cpp
+extern float              UbiPrim;  // static retire dans sensor.cpp
+extern float              UiPrim;  // static retire dans sensor.cpp
+extern float              Vbi;  // static retire dans sensor.cpp
+extern float              VbiPrim;  // static retire dans sensor.cpp
+extern float              ViPrim;  // static retire dans sensor.cpp
+extern float              Wbi;  // static retire dans sensor.cpp
+extern float              WbiPrim;  // static retire dans sensor.cpp
+extern float              WiPrim;  // static retire dans sensor.cpp
+extern float              Yaw;  // static retire dans sensor.cpp
+extern float              cosPitch;  // static retire dans sensor.cpp
+extern float              cosRoll;  // static retire dans sensor.cpp
+extern float              dtGyr;  // static retire dans sensor.cpp
+extern int64_t            gyroTime;  // static retire dans sensor.cpp
+extern int32_t            gyrobiastemptimer;  // static retire dans sensor.cpp
+extern int64_t            prevgyroTime;  // static retire dans sensor.cpp
+extern float              sinPitch;  // static retire dans sensor.cpp
+extern float              sinRoll;  // static retire dans sensor.cpp
+extern char               str[500];  // static retire dans sensor.cpp
+extern AlphaBeta          AccelModule;
+extern float              AccelModulePrimLevel;
+extern SetGet             AoA;
+extern SetGet             AoB;
+extern uint16_t           BIAS_Init;
+extern AlphaBeta          CAS;
+extern float              CTmultCS;
+extern float              C_S;
+extern float              C_T;
+extern float              CurrentBeta;
+extern float              DistCGVario;
+extern float              DynPeriodVelbi;
+extern float              GnssTrack;
+extern AlphaBeta          GnssVx;
+extern AlphaBeta          GnssVy;
+extern mpud::float_axes_t GravIMU;
+extern float              GravModuleLP;
+extern mpud::float_axes_t GroundGyroBias;
+extern LowPassFilter      GyroBiasx;
+extern LowPassFilter      GyroBiasy;
+extern LowPassFilter      GyroBiasz;
+extern AlphaBeta          GyroModule;
+extern float              GyroModulePrimLevel;
+extern mpud::float_axes_t NewGroundGyroBias;
+extern AlphaBeta          PitchAHRS;
+extern mpud::float_axes_t PrevaccelISUNEDMPU;
+extern mpud::float_axes_t PrevgyroRPS;
+extern float              PseudoHeadingPrim;
+extern AlphaBeta          RollAHRS;
+extern float              SSmultCT;
+extern float              STmultCS;
+extern float              STmultSS;
+extern float              S_S;
+extern float              S_T;
+extern SetGet             TAS;
+extern SetGet             TASbi;
+extern AlphaBeta          Ub;
+extern AlphaBeta          UiPrimF;
+extern AlphaBeta          Vb;
+extern AlphaBeta          ViPrimF;
+extern AlphaBeta          Wb;
+extern AlphaBeta          WiPrimF;
+extern mpud::float_axes_t accelISUNEDBODY;
+extern AlphaBeta          accelNEDBODYx;
+extern AlphaBeta          accelNEDBODYy;
+extern AlphaBeta          accelNEDBODYz;
+extern mpud::float_axes_t currentAccelBias;
+extern mpud::float_axes_t currentAccelGain;
+extern float              fcVelbi1;
+extern float              fcVelbi2;
+extern float              fcVelbi_v_1;
+extern float              fcVelbi_v_2;
+extern float              fcVelbi_w_1;
+extern float              fcVelbi_w_2;
+extern mpud::float_axes_t gravISUNEDBODY;
+extern mpud::float_axes_t gyroCorr;
+extern SetGet             gyroCorrx;
+extern mpud::float_axes_t gyroISUNEDBODY;
+extern mpud::float_axes_t gyroISUNEDMPU;
+extern AlphaBeta          gyroNEDx;
+extern AlphaBeta          gyroNEDy;
+extern AlphaBeta          gyroNEDz;
+extern mpud::float_axes_t gyroRPS;
+
+// Ancienne variable locale de processIMU, definie dans FusionCore.cpp ;
+// processIMU l'ecrit toujours dans les trames $S1.
+extern float NAccel;
+
+void FusionImuInit();
+void FusionImuGyro( const mpud::raw_axes_t &gyroRaw );
+void FusionImuAccel( const mpud::raw_axes_t &accelRaw );
+void FusionImuStep();
+
+#endif // FUSIONCORE_H
