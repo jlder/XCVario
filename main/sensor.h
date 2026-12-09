@@ -102,8 +102,10 @@ extern xSemaphoreHandle display_mutex;
 extern e_wireless_type wireless;
 
 // MPU6050 sensor
-extern mpud::float_axes_t accelG;
-extern mpud::float_axes_t gyroDPS;
+//extern mpud::float_axes_t accelG; // remplace par une reference sur fusImuIn (etape 3c.2, 09/12/2026)
+extern mpud::float_axes_t & accelG;
+//extern mpud::float_axes_t gyroDPS; // remplace par une reference sur fusImuIn (etape 3c.2, 09/12/2026)
+extern mpud::float_axes_t & gyroDPS;
 
 extern float getTAS();
 void doAudio( float te );
