@@ -192,8 +192,8 @@ DataMonitor DM;
 I2C_t& i2c = i2c1;  // i2c0 or i2c1
 I2C_t& i2c_0 = i2c0;  // i2c0 or i2c1
 MPU_t MPU;         // create an object
-mpud::float_axes_t accelG;
-mpud::float_axes_t gyroDPS;
+// mpud::float_axes_t accelG deplace dans FusionImuIn (FusionCore.h), instance fusImuIn dans FusionCore.cpp (etape 3c.2, 09/12/2026)
+// mpud::float_axes_t gyroDPS deplace dans FusionImuIn (FusionCore.h), instance fusImuIn dans FusionCore.cpp (etape 3c.2, 09/12/2026)
 mpud::float_axes_t accelG_Prev;
 mpud::float_axes_t gyroDPS_Prev; 
 
@@ -317,20 +317,20 @@ char str[500]; 	// string for flight test message broadcast on wireless // TODO 
 static int64_t ProcessTimeIMU = 0.0;
 static int64_t ProcessTimeSensors = 0.0;
 //static int64_t gyroTime;  // time stamp for gyros // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
-int64_t gyroTime;  // time stamp for gyros
+// int64_t gyroTime deplace dans FusionImuIn (FusionCore.h), instance fusImuIn dans FusionCore.cpp (etape 3c.2, 09/12/2026)
 //static int64_t prevgyroTime; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
-int64_t prevgyroTime;
+// int64_t prevgyroTime deplace dans FusionImuIn (FusionCore.h), instance fusImuIn dans FusionCore.cpp (etape 3c.2, 09/12/2026)
 //static float dtGyr = PERIOD40HZ; // period between last gyro samples // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
-float dtGyr = PERIOD40HZ; // period between last gyro samples
+// float dtGyr deplace dans FusionImuIn (FusionCore.h), instance fusImuIn dans FusionCore.cpp (etape 3c.2, 09/12/2026)
 static int64_t statTime; // time stamp for statP
 static int64_t prevstatTime;
 //static float dtStat = PERIOD10HZ; // static retire : partage avec FusionCore.cpp (etape 3a.3.2, 09/12/2026)
-float dtStat = PERIOD10HZ;
+// float dtStat deplace dans FusionAirIn (FusionCore.h), instance fusAirIn dans FusionCore.cpp (etape 3c.2, 09/12/2026)
 static float Prevp = 0.0;
 static int64_t dynPTime;
 static int64_t prevdynPTime;
 //static float dtdynP = PERIOD10HZ; // static retire : partage avec FusionCore.cpp (etape 3a.3.2, 09/12/2026)
-float dtdynP = PERIOD10HZ;
+// float dtdynP deplace dans FusionAirIn (FusionCore.h), instance fusAirIn dans FusionCore.cpp (etape 3c.2, 09/12/2026)
 static float PrevdynP=0.0;
 static float MPUtempcel; // MPU chip temperature
 static float GNSSRouteraw;
@@ -538,7 +538,7 @@ AlphaBeta RollAHRS, PitchAHRS;
 AlphaBeta UiPrimF, ViPrimF, WiPrimF;
 
 // alpha beta filters classes for GNSS vector coordinates
-AlphaBeta GnssVx, GnssVy, GnssVz;
+// AlphaBeta GnssVx, GnssVy, GnssVz deplace dans FusionAirIn (FusionCore.h), instance fusAirIn dans FusionCore.cpp (etape 3c.2, 09/12/2026)
 
 // alpha beta filters for Energy and average Energy calculations
 AlphaBeta ALTbiEnergy, TASbiEnergy;
@@ -547,7 +547,7 @@ AlphaBeta ALTbiEnergy, TASbiEnergy;
 AlphaBeta CAS, ALT;
 
 // declare alpha beta for PSerr
-AlphaBeta PSerr;
+// AlphaBeta PSerr deplace dans FusionAirIn (FusionCore.h), instance fusAirIn dans FusionCore.cpp (etape 3c.2, 09/12/2026)
 
 // declare alpha beta for Ub, Vb and Wb
 AlphaBeta Ub, Vb, Wb;
@@ -565,7 +565,7 @@ LowPassFilter GyroBiasx, GyroBiasy, GyroBiasz;
 LowPassFilter AccelMotor1, AccelMotor2;
 
 // declare low pass for outside temperature
-LowPassFilter temperatureLP;
+// LowPassFilter temperatureLP deplace dans FusionAirIn (FusionCore.h), instance fusAirIn dans FusionCore.cpp (etape 3c.2, 09/12/2026)
 
 // declare low pass for AoB bias
 LowPassFilter BiasAoB;
@@ -577,7 +577,8 @@ LowPassFilter ALTbiLP, TASbiLP;
 
 
 // declare SetGet class to reduce read write conflicts between tasks
-SetGet statP, teP, dynP, TAS, TASbi, AoA, AoB, gyroCorrx;
+//SetGet statP, teP, dynP, TAS, TASbi, AoA, AoB, gyroCorrx; // statP (fusAirIn), dynP (fusAirIn) deplace(s) dans FusionCore.cpp (etape 3c.2, 09/12/2026)
+SetGet teP, TAS, TASbi, AoA, AoB, gyroCorrx;
 
 // [3a.3.1] #define GYRO_FS deplace dans FusionCore.h (09/12/2026)
 

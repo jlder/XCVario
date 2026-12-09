@@ -128,6 +128,25 @@ float & VztotbiN = fusParams.VztotbiN;
 bool & NALTbiTASbiChanged = fusParams.NALTbiTASbiChanged;
 bool & VztotbiNChanged = fusParams.VztotbiNChanged;
 
+// Etape 3c.2 (09/12/2026) : instances uniques des entrees de la fusion, et references qui
+// gardent les anciens noms (declarees extern dans sensor.h et FusionCore.h).
+FusionImuIn fusImuIn;
+mpud::float_axes_t & accelG = fusImuIn.accelG;
+mpud::float_axes_t & gyroDPS = fusImuIn.gyroDPS;
+int64_t & gyroTime = fusImuIn.gyroTime;
+int64_t & prevgyroTime = fusImuIn.prevgyroTime;
+float & dtGyr = fusImuIn.dtGyr;
+FusionAirIn fusAirIn;
+float & dtStat = fusAirIn.dtStat;
+float & dtdynP = fusAirIn.dtdynP;
+AlphaBeta & GnssVx = fusAirIn.GnssVx;
+AlphaBeta & GnssVy = fusAirIn.GnssVy;
+AlphaBeta & GnssVz = fusAirIn.GnssVz;
+AlphaBeta & PSerr = fusAirIn.PSerr;
+LowPassFilter & temperatureLP = fusAirIn.temperatureLP;
+SetGet & statP = fusAirIn.statP;
+SetGet & dynP = fusAirIn.dynP;
+
 // Anciennes variables locales de processIMU (etape 3a.3.1), initialisees par FusionImuInit()
 static mpud::float_axes_t RawaccelISUNEDMPU;
 static float accelMaxx;
