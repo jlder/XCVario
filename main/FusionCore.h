@@ -8,6 +8,10 @@
  *   - FusionImuAccel() : traitement d'une mesure accel valide (lignes 1019-1032) ;
  *   - FusionImuStep()  : modules, attitude, baro-inertiel, biais et gravite sol, calibration (lignes 1035-1436).
  * processIMU (sensor.cpp) garde la lecture du MPU, les trames $I/$S1/$S2/$S3 et la cadence.
+ * Etape 3a.3.2 (09/12/2026) : calcul de readSensors (10 Hz) deplace de meme depuis sensor.cpp (db03a56) :
+ *   - FusionAirInit()  : variables et filtres initialises avant la boucle (lignes 1250-1285, 1287-1335) ;
+ *   - FusionAirStep()  : Rho, CAS, TAS, ALT, Vzbaro, AoA, AoB, vitesses body, ALTbi, Vztotbi, vent (lignes 1464-1710).
+ * readSensors (sensor.cpp) garde la lecture des pressions, du GNSS, l'affichage, l'audio et la cadence.
  *
  * Ce fichier n'inclut volontairement aucun en-tete, comme FusionFilters.h : il est inclus
  * apres les memes #include que sensor.cpp (types mpud, AlphaBeta, SetGet, LowPassFilter).
@@ -117,6 +121,42 @@ extern AlphaBeta          gyroNEDy;
 extern AlphaBeta          gyroNEDz;
 extern mpud::float_axes_t gyroRPS;
 
+// Etape 3a.3.2 : variables de sensor.cpp utilisees en plus par FusionAirInit() et FusionAirStep()
+extern AlphaBeta     ALT;
+extern float         ALTbi;  // static retire dans sensor.cpp
+extern AlphaBeta     ALTbiEnergy;
+extern LowPassFilter ALTbiLP;
+extern LowPassFilter AverageTotalEnergy;
+extern LowPassFilter BiasAoB;
+extern float         Bias_AoB;
+extern float         CLA;
+extern float         DHeading;  // static retire dans sensor.cpp
+extern AlphaBeta     GnssVz;
+extern float         KAoB;
+extern float         KGx;
+extern AlphaBeta     PSerr;
+extern float         Rho;  // static retire dans sensor.cpp
+extern AlphaBeta     TASbiEnergy;
+extern LowPassFilter TASbiLP;
+extern float         Vh;  // static retire dans sensor.cpp
+extern float         Vxbi;  // static retire dans sensor.cpp
+extern float         Vybi;  // static retire dans sensor.cpp
+extern float         Vzbaro;  // static retire dans sensor.cpp
+extern float         Vzbi;  // static retire dans sensor.cpp
+extern AlphaBeta     Vztotbi;
+extern float         WingLoad;
+extern float         cosDHeading;  // static retire dans sensor.cpp
+extern float         dtStat;  // static retire dans sensor.cpp
+extern float         dtdynP;  // static retire dans sensor.cpp
+extern SetGet        dynP;
+extern float         sinDHeading;  // static retire dans sensor.cpp
+extern SetGet        statP;
+extern LowPassFilter temperatureLP;
+
+// copie identique de sensor.cpp (ligne 407), utilisee par FusionAirStep() ;
+// une redefinition identique d'une macro est permise en C++.
+#define RhoSLISA 1.225
+
 // Ancienne variable locale de processIMU, definie dans FusionCore.cpp ;
 // processIMU l'ecrit toujours dans les trames $S1.
 extern float NAccel;
@@ -125,5 +165,7 @@ void FusionImuInit();
 void FusionImuGyro( const mpud::raw_axes_t &gyroRaw );
 void FusionImuAccel( const mpud::raw_axes_t &accelRaw );
 void FusionImuStep();
+void FusionAirInit(); // etape 3a.3.2
+void FusionAirStep(); // etape 3a.3.2
 
 #endif // FUSIONCORE_H

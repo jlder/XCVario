@@ -268,10 +268,14 @@ float sinRoll = 0.0;
 float cosPitch = 1.0;
 //static float sinPitch = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
 float sinPitch = 0.0;
-static float Vh = 0.0;
-static float DHeading = 0.0;
-static float cosDHeading = 1.0;
-static float sinDHeading = 0.0;
+//static float Vh = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.2, 09/12/2026)
+float Vh = 0.0;
+//static float DHeading = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.2, 09/12/2026)
+float DHeading = 0.0;
+//static float cosDHeading = 1.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.2, 09/12/2026)
+float cosDHeading = 1.0;
+//static float sinDHeading = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.2, 09/12/2026)
+float sinDHeading = 0.0;
 //static float UiPrim = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
 float UiPrim = 0.0;
 //static float ViPrim = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
@@ -320,11 +324,13 @@ int64_t prevgyroTime;
 float dtGyr = PERIOD40HZ; // period between last gyro samples
 static int64_t statTime; // time stamp for statP
 static int64_t prevstatTime;
-static float dtStat = PERIOD10HZ;
+//static float dtStat = PERIOD10HZ; // static retire : partage avec FusionCore.cpp (etape 3a.3.2, 09/12/2026)
+float dtStat = PERIOD10HZ;
 static float Prevp = 0.0;
 static int64_t dynPTime;
 static int64_t prevdynPTime;
-static float dtdynP = PERIOD10HZ;
+//static float dtdynP = PERIOD10HZ; // static retire : partage avec FusionCore.cpp (etape 3a.3.2, 09/12/2026)
+float dtdynP = PERIOD10HZ;
 static float PrevdynP=0.0;
 static float MPUtempcel; // MPU chip temperature
 static float GNSSRouteraw;
@@ -405,14 +411,16 @@ static float temperature=15.0;
 static float XCVTemp=15.0;//External temperature for MPU temp control
 
 #define RhoSLISA 1.225
-static float Rho;
+//static float Rho; // static retire : partage avec FusionCore.cpp (etape 3a.3.2, 09/12/2026)
+float Rho;
 //static float CASraw;
 //static float deltaCAS;
 //static float CASprim = 0.0;
 // static float CAS = 0.0;
 //static float Rhocorr = RhoSLISA; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
 float Rhocorr = RhoSLISA;
-static float Vzbaro = 0.0;
+//static float Vzbaro = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.2, 09/12/2026)
+float Vzbaro = 0.0;
 // static float ALT = 0.0;
 // static float EnergyFilt = 0.0;
 // static float deltaTE;
@@ -445,10 +453,14 @@ float Ubi = 0.0;
 float Vbi = 0.0;
 //static float Wbi = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
 float Wbi = 0.0;
-static float Vxbi = 0.0;
-static float Vybi = 0.0;
-static float Vzbi = 0.0;
-static float ALTbi = 0.0;
+//static float Vxbi = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.2, 09/12/2026)
+float Vxbi = 0.0;
+//static float Vybi = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.2, 09/12/2026)
+float Vybi = 0.0;
+//static float Vzbi = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.2, 09/12/2026)
+float Vzbi = 0.0;
+//static float ALTbi = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.2, 09/12/2026)
+float ALTbi = 0.0;
 
 // TODO event counter
 int16_t Event = 0;
@@ -1247,92 +1259,10 @@ void clientLoop(void *pvParameters)
 
 void readSensors(void *pvParameters){
 	
-	float CL = 0.0;
-	float prevCL = 0.0;
-	float dAoA = 0.0;
-	float AoARaw = 0.0;
-	float AccelzFiltAoA = 0.0;
+	// [3a.3.2] (db03a56) lignes 1250 a 1285 (variables locales) deplacees dans FusionCore.cpp : FusionAirInit() (09/12/2026)
 
-	// Wind speed variables
-	float Vgx = 0.0;
-	float Vgy = 0.0;
-	float VgxPrev = 0.0;
-	float VgyPrev = 0.0;
-	float Vgxpast[15] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
-	float Vgypast[15] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };	
-	float Vhbipast[15] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
-	float DeltaVgx;
-	float DeltaVgy;
-	float SegmentSquare;
-	float Segment = 0.0;
-	float MidSegmentx;
-	float MidSegmenty;
-	float Median = 0.0;
-	float MedianDirx;
-	float MedianDiry;
-	float Windx = 0.0;
-	float Windy = 0.0;
-	float Windxalt;
-	float Windyalt;
-	float fcWind = 1.0;
-	float fcWind1 = 1.0;
-	float fcWind2 = 0.0;
-	float FilteredWindx = 0.0;
-	float FilteredWindy = 0.0;
-	float VhPrev = 0.0;
-	float VhAvg = 0.0;
-	float VhHeading = 0.0;
-	bool ALTbiFirstPass = true;
-
-	
-	// alpha beta GNSS parameters
-	#define NGNSS 4 //  Filter parameter
-	#define GNSSdt 0.25 // typical GNSS dt
-	#define GNSSOutliers 30.0 // 30 m/s maximum variation sample to sample
-	#define Vgnssmin -100.0
-	#define Vgnssmax 100.0
-	GnssVx.ABinit( NGNSS, GNSSdt, GNSSOutliers, Vgnssmin, Vgnssmax );
-	GnssVy.ABinit( NGNSS, GNSSdt, GNSSOutliers, Vgnssmin, Vgnssmax );
-	GnssVz.ABinit( NGNSS, GNSSdt, GNSSOutliers, Vgnssmin, Vgnssmax );
-
-	// alpha beta parameters for CAS, TAS and ALT
-	#define NCAS 6 // CAS alpha/beta filter coeff
-	#define CASdt 0.1 // average CAS dt	
-	#define SpeedOutliers 30.0 // 30 m/s maximum variation sample to sample
-	#define CASmin 0.0
-	#define CASmax 100.0
-	#define CASPrimmin -30.0
-	#define CASPrimmax 30.0
-	CAS.ABinit( NCAS, CASdt, SpeedOutliers, CASmin, CASmax, CASPrimmin, CASPrimmax );
-	#define NALT 6 // ALT alpha/beta coeff
-	#define ALTdt 0.1 // average ALT dt	
-	#define AltitudeOutliers 30.0 // 30 m maximum variation sample to sample
-	#define Altmin -500.0
-	#define Altmax 12000
-	ALT.ABinit( NALT, ALTdt, AltitudeOutliers, Altmin, Altmax );
-	
-	// alpha beta parameters for Ub, Vb and Wb
-	#define NUVWB 8 // CAS alpha/beta filter coeff
-	#define UVWdt 0.1 // average CAS dt	
-	#define UVWOutliers 30.0 // 30 m/s maximum variation sample to sample
-	Ub.ABinit( NUVWB, UVWdt, SpeedOutliers );	
-	Vb.ABinit( NUVWB, UVWdt, SpeedOutliers );	
-	Wb.ABinit( NUVWB, UVWdt, SpeedOutliers );
-
-	// alpha beta parameters for PSerr
-	#define NPSERR 6 // PSerr alpha/beta filter coeff
-	#define PSERRdt 0.1 // average PSerr dt	
-	#define PSERROutliers 1000.0 // 100 Pa maximum variation sample to sample
-	#define PSERRmin -500.0 // -500 Pa min
-	#define PSERRmax 500.0 // +500 Pa max
-	PSerr.ABinit( NPSERR, PSERRdt, PSERROutliers, PSERRmin, PSERRmax );	
-
-	// LP filter initialization
-	BiasAoB.LPinit( 200.0, 0.1 ); // bias AoB LP filter initialization with 200 seconds filter period and 0.1 second sample period
-	AverageTotalEnergy.LPinit( 20.0, 0.1 ); // average total energy initialization with 20 seconds filter period and 0.1 second sample period
-
-	#define DSR 15 // maximum number of samples spacing to compute wind.
-	int16_t tickDSR = 1;
+	// [3a.3.2] (db03a56) lignes 1287 a 1335 deplacees dans FusionCore.cpp : FusionAirInit() (09/12/2026)
+	FusionAirInit();
 	
 	statTime = (esp_timer_get_time()/1000) - 25 ; // initialize statTime to get a 25ms dtStat at startup
 
@@ -1461,253 +1391,8 @@ void readSensors(void *pvParameters){
 		}
 		#endif
 		
-		// compute CAS, ALT and Vzbaro using alpha/beta filters.  TODO consider using atmospher.h functions
-		
-		// compute Rho at current pressure and OAT
-		if (statP.Get() > 500.0) {
-			Rho = (100.0 * statP.Get() / 287.058 / (273.15 + temperatureLP.LowPass1()));
-		} else {
-			Rho = RhoSLISA;
-		}
-
-		// update CAS filter
-		CAS.ABupdate( dtdynP, sqrt(2 * dynP.Get() / RhoSLISA) );
-		
-		// update TAS filter
-		Rhocorr = sqrt(RhoSLISA/Rho);
-		TAS.Set( Rhocorr * CAS.ABfilt() );
-
-		// update altitude filter
-		ALT.ABupdate( dtStat, (1.0 - pow( (statP.Get()-(QNH.get()-1013.25)) * 0.000986923 , 0.1902891634 ) ) * (273.15 + 15) * 153.846153846 );
-		
-		// Initialize ALTbi
-		if (ALTbiFirstPass) {
-			ALTbi = ALT.ABfilt();
-			ALTbiFirstPass = false;
-		}	
-		// update Vz baro
-		// in glider operation, gaining altitude and energy is considered positive. However in NED representation vertical axis is positive pointing down.
-		// therefore Vzbaro in NED is the opposite of altitude variation.
-		Vzbaro = -ALT.ABprim();
-		
-		// compute AoA (Angle of attack) and AoB (Angle od slip)
-		#define FreqAlpha 0.66 // Hz
-		#define fcAoA1 (10.0/(10.0+FreqAlpha))
-		#define fcAoA2 (1.0-fcAoA1)
-		#define FreqBeta 0.66 // Hz
-		#define fcAoB1 (10.0/(10.0+FreqBeta))
-		#define fcAoB2 (1.0-fcAoB1)
-		#define AoAmin -0.25 // ~ -15°
-		#define AoAmax  0.25 // ~ +15°
-		WingLoad = gross_weight.get() / polar_wingarea.get();  // should be only computed when pilot change weight settings in XCVario
-		//xSemaphoreTake( dataMutex, 3/portTICK_PERIOD_MS ); // prevent data conflicts for 3ms max.		
-		if ( (dynP.Get()>100.0) && (CAS.ABfilt() >10.0) && (TAS.Get()>10.0) && (abs(accelNEDBODYz.ABfilt()) > 1.0) ) { // compute AoA and AoB only when dynamic pressure is above 100 Pa, CAS & TAS abobe 10m/s and accel z above 1 m/s²
-			AccelzFiltAoA = 0.8 * AccelzFiltAoA + 0.2 * accelNEDBODYz.ABfilt(); // simple ~3 Hz low pass on accel z
-			CL = -AccelzFiltAoA * 2 / RhoSLISA * WingLoad / CAS.ABfilt() / CAS.ABfilt();
-			dAoA = ( CL - prevCL ) / CLA;
-			prevCL = CL;
-			float AoAfilt;			
-			if (abs(AccelzFiltAoA) > 1.0) { //when not close to Az=0, hybridation of aoa from drag & aoa from lift
-				AoARaw = -(accelNEDBODYx.ABfilt()/ accelNEDBODYz.ABfilt()) - Speed2Fly.cw( CAS.ABfilt() ) / Speed2Fly.getN();
-				AoAfilt = fcAoA1 * ( AoA.Get() + dAoA ) + fcAoA2 * AoARaw;
-				if ( AoAfilt < AoAmin ) AoAfilt = AoAmin;
-				if ( AoAfilt > AoAmax ) AoAfilt = AoAmax;
-				AoA.Set( AoAfilt );
-			}  else { //when  close to Az=0, only aoa from lift considered
-				AoAfilt = AoA.Get() + dAoA;
-				if ( AoAfilt < AoAmin ) AoAfilt = AoAmin;
-				if ( AoAfilt > AoAmax ) AoAfilt = AoAmax;			
-                AoA.Set( AoAfilt ) ;
-            }			
-			AoB.Set( fcAoB1 * AoB.Get() + fcAoB2 * ( KAoB * WingLoad * accelNEDBODYy.ABfilt()/ dynP.Get() - KGx * gyroCorrx.Get() / TAS.Get()) - Bias_AoB );	
-		} else {
-			AoA.Set( 0.0 );
-			AoB.Set( 0.0 );
-		}
-		//xSemaphoreGive( dataMutex );
-		#ifdef COMPUTEBIAS
-			// if TAS > ~110 km/h and bank is less than ~4.5°, long term average of AoB to detect bias
-			#define RollLimitAoB 0.08 // max roll for AoB bias estimation
-			#define MinTASAoB 30.0 // minimum speed to evaluate AoB bias
-			#define AoBMaxBias 0.1 // limit biais correction to 100 mrad/s
-			if ( ( TAS.Get() > MinTASAoB ) && ( abs(Roll) < RollLimitAoB ) ) {
-				BiasAoB.LPupdate( AoB.Get() );
-				Bias_AoB = BiasAoB.LowPass2();
-				if ( abs(Bias_AoB) > AoBMaxBias ) Bias_AoB = copysign( AoBMaxBias, Bias_AoB);
-			}
-		#endif
-		
-		// Compute trajectory pneumatic speeds components in body frame NEDBODY
-		// Vh corresponds to the trajectory horizontal speed and Vzbaro corresponds to the vertical speed in earth frame
-		Vh = TAS.Get() * cos( Pitch - cosRoll * AoA.Get() - sinRoll * AoB.Get() ); // MOD#1 Latest signs
-		// Pitch and Roll correspond to the attitude of the glider and DHeading corresponds to the heading deviation due to the Beta and Alpha.
-		DHeading = -(AoB.Get() * cosRoll - AoA.Get() * sinRoll ) / ( cosPitch + AoB.Get() * sinPitch * sinRoll + AoA.Get() * sinPitch * cosRoll ); // MOD#1 Latest signs
-		cosDHeading = cos( DHeading );
-		sinDHeading = sin( DHeading );
-		// applying DCM from earth to body frame (using Pitch, Roll and DHeading Yaw angles) to Vh and Vzbaro trajectory components in earth frame to reproject speed in TE referential onto body axis. 
-		Ub.ABupdate( dtStat, cosPitch * cosDHeading * Vh - sinPitch * Vzbaro );
-		Vb.ABupdate( dtStat, (sinRoll * sinPitch * cosDHeading - cosRoll * sinDHeading ) * Vh + sinRoll * cosPitch * Vzbaro );
-		Wb.ABupdate( dtStat, ( cosRoll * sinPitch * cosDHeading + sinRoll * sinDHeading ) * Vh + cosRoll * cosPitch * Vzbaro );
-
-		// baro interial speed in earth frame
-		Vxbi = cosPitch * Ubi + sinRoll * sinPitch * Vbi + cosRoll * sinPitch * Wbi;
-		Vybi = cosRoll * Vbi - sinRoll * Wbi;
-		Vzbi = -sinPitch * Ubi + sinRoll * cosPitch * Vbi + cosRoll * cosPitch * Wbi;
-
-		// baro inertial altitude
-		// ALTbi is computed using a complementary filter with baro altitude and baro inertial vertical speed in earth frame
-		#define PeriodAltbi 0.5 // period in second for baro/inertial altitude. Baro/inertial velocity improves baro sensor response
-		#define fcAltbi1 ( PeriodAltbi / ( PeriodAltbi + PERIOD10HZ ))
-		#define fcAltbi2 ( 1.0 - fcAltbi1 )		
-		ALTbi = fcAltbi1 * ( ALTbi - Vzbi * dtStat ) + fcAltbi2	* ALT.ABfilt();
-
-		// TODO only use second solution to compute total energy variation
-		// energy variation calculation d(E/mg)/dt = d(ALT)/dt + d(1/2 1/g TAS²)/dt
-		// compute and filter with AB using different N value both terms of equation
-		// check if A/B filters N has changed and update
-		if ( NALTbiTASbiChanged ) {
-			#define ALTbiTASbiEnergdt 0.1 // average Energy dt
-			#define ALTbiTASbiEnergyOutliers 10.0 // 10 m/s maximum variation sample to sample
-			#define ALTbiTASbiEnergyPrimMin -50.0
-			#define ALTbiTASbiEnergyPrimMax 50.0
-			ALTbiEnergy.ABinit(  ALTbiN,  ALTbiTASbiEnergdt, ALTbiTASbiEnergyOutliers, 0.0, 0.0, ALTbiTASbiEnergyPrimMin, ALTbiTASbiEnergyPrimMax );
-			TASbiEnergy.ABinit(  ALTbiN + TASbiN,  ALTbiTASbiEnergdt, ALTbiTASbiEnergyOutliers, 0.0, 0.0, ALTbiTASbiEnergyPrimMin, ALTbiTASbiEnergyPrimMax );
-			NALTbiTASbiChanged = false;
-		}
-		ALTbiEnergy.ABupdate( dtStat, ALTbi );
-		TASbiEnergy.ABupdate( dtStat, ( TASbiSquare / GRAVITY / 2.0 ) );			
-		// Total Energy is sum of both potential and kinetic energies variations with small Low Pass TODO chnage to real Low Pass.
-		if ( VztotbiNChanged ) {
-			#define Vztotbidt 0.1 // average Energy dt
-			#define VztotbiOutliers 10.0 // 10 m/s maximum variation sample to sample
-			#define VztotbiPrimMin -50.0
-			#define VztotbiPrimMax 50.0
-			Vztotbi.ABinit( VztotbiN, Vztotbidt, VztotbiOutliers, 0.0, 0.0, VztotbiPrimMin, VztotbiPrimMax );
-			ALTbiLP.LPinit( VztotbiN / 20, Vztotbidt );
-			TASbiLP.LPinit( VztotbiN / 20, Vztotbidt );			
-			VztotbiNChanged = false;
-		}
-		ALTbiLP.LPupdate( ALTbiEnergy.ABprim() );
-		TASbiLP.LPupdate( TASbiEnergy.ABprim() );
-		Vztotbi.ABupdate( dtStat, ALTbiLP.LowPass1() + TASbiLP.LowPass1() );
-
-		// long term average filter
-		AverageTotalEnergy.LPupdate( Vztotbi.ABfilt() );		
-
-		#ifdef COMPUTEWIND1
-		// TODO test and optimze wind calculation
-		// compute wind speed using GNSS and horizontal true airspeed
-		Vgx = 0.5 * Vgx + 0.5 * GnssVx.ABfilt(); // GNSS x coordinate with short low pass to reduce noise
-		Vgy = 0.5 * Vgy + 0.5 * GnssVy.ABfilt(); // GNSS y coordinate with short low pass to reduce noise
-		DeltaVgx = Vgx-VgxPrev; // Variation of x speed coordinate
-		DeltaVgy = Vgy-VgyPrev; // Variation of y speed coordinate
-		SegmentSquare = DeltaVgx*DeltaVgx+DeltaVgy*DeltaVgy; // squared module of segment between speed vectors extremities
-		Segment = sqrt(SegmentSquare); // module of segment
-		float Vhbi = sqrt( Vxbi * Vxbi + Vybi * Vybi ); // Vhbi baro inertiel horizontal speed in earth frame
-		VhAvg = ( Vhbi + VhPrev ) / 2; // average horizontal speed
-		if ( (Segment > 0.75) && (VhAvg > Segment/2) && (VgxPrev != 0.0) && (VgyPrev != 0.0) && (DeltaVgx != 0.0) && (DeltaVgy != 0.0) ) {
-			MidSegmentx = (Vgx+VgxPrev)/2; // mid segment x
-			MidSegmenty = (Vgy+VgyPrev)/2; // mid segment y
-			Median = sqrt(VhAvg*VhAvg-SegmentSquare/4); // module of median between segment center and true airspedd origin (usinf average of current and previous true airspeed
-			MedianDirx = -DeltaVgy/Segment; // direction of median x
-			MedianDiry = DeltaVgx/Segment; // direction of median y
-			Windx = MidSegmentx + Median * MedianDirx; // wind x coordinate
-			Windy = MidSegmenty + Median * MedianDiry; // wind y coordinate
-			Windxalt = MidSegmentx - Median * MedianDirx; // alternate wind x coordinate
-			Windyalt = MidSegmenty - Median * MedianDiry; // alternate wind y coordinate
-			if ( (Windx*Windx+Windy*Windy) > (Windxalt*Windxalt+Windyalt*Windyalt) ) { // Pick wind coordinates closest to GNSS vectors origin.
-				Windx = Windxalt;
-				Windy = Windyalt;
-			}				
-			fcWind = 0.02 * 17.0 / Segment * Median; // fc low pass filter
-			fcWind1 = fcWind / (fcWind + 0.1); 
-			fcWind2 = 1 - fcWind1;
-			FilteredWindx = fcWind1 * FilteredWindx + fcWind2 * Windx;
-			FilteredWindy = fcWind1 * FilteredWindy + fcWind2 * Windy;
-			VhHeading = M_PI + atan2(Vgx-Windx, Vgy-Windy);
-			if ( VhHeading < 0 ) VhHeading = VhHeading + 2.0 * M_PI;
-			VhHeading = VhHeading * 180.0 / M_PI;
-			VgxPrev = Vgx;
-			VgyPrev = Vgy;
-			VhPrev = Vhbi;
-		} else {				
-			tickDSR++;
-			if ( tickDSR > DSR ) {
-				VgxPrev = Vgx;
-				VgyPrev = Vgy;
-				VhPrev = Vhbi;
-				tickDSR = 1;
-			}
-		}
-		#endif
-	
-		#ifdef COMPUTEWIND2
-		// compute wind speed using GNSS and horizontal baro inertial true airspeed
-
-		float Vhbi; // horizontal baro inertial true airspeed
-		float VhbiAvg;
-		bool gotwind = false;
-		#define MINSEGMENT 0.75 // minimum segment size , i.e. minimu GNSS speed variation
-
-		// very short low pass filter on GNSS speed to reduce noise
-		Vgx = 0.5 * Vgx + 0.5 * GnssVx.ABfilt();
-		Vgy = 0.5 * Vgy + 0.5 * GnssVy.ABfilt();
-
-		// compute Vhbi baro inertial horizontal speed in earth frame
-		Vhbi = sqrt( Vxbi * Vxbi + Vybi * Vybi );
-
-		// consider last 15 samples to verify if speed variation is significant enough and compute wind as soon as condition is met
-		for ( int i=0; i<15 ; i++ ) {
-			if ( !gotwind ) {
-				// compute wind variation coordinates
-				DeltaVgx = Vgx-Vgxpast[i];
-				DeltaVgy = Vgy-Vgypast[i];
-				// compute segment length corresponding to GNSS speed variation ( segment square and segment)
-				SegmentSquare = DeltaVgx*DeltaVgx+DeltaVgy*DeltaVgy; // squared module of segment between gnss speed vectors
-				Segment = sqrt(SegmentSquare); // module of segment between gnss speed vectors
-				// algorithm expects horizontal true airspeed to be constant but average is used to reduce error
-				VhbiAvg = ( Vhbi + Vhbipast[i] ) / 2; // average horizontal baro inertial speed
-				// test if no wind yet and long enough segment and conditions met to avoid calc errors
-				if ( (Segment > MINSEGMENT ) && (VhbiAvg > Segment/2) && (Vgxpast[i] != 0.0) && (Vgypast[i] != 0.0) && (DeltaVgx != 0.0) && (DeltaVgy != 0.0) ) {
-					MidSegmentx = (Vgx+Vgxpast[i])/2; // mid segment x
-					MidSegmenty = (Vgy+Vgypast[i])/2; // mid segment y
-					Median = sqrt(VhbiAvg*VhbiAvg-SegmentSquare/4); // module of median between segment center and true airspedd origin (usinf average of current and previous true airspeed
-					MedianDirx = -DeltaVgy/Segment; // direction of median x
-					MedianDiry = DeltaVgx/Segment; // direction of median y
-					// There are two solutions to the problem
-					Windx = MidSegmentx + Median * MedianDirx; // wind x coordinate
-					Windy = MidSegmenty + Median * MedianDiry; // wind y coordinate
-					Windxalt = MidSegmentx - Median * MedianDirx; // alternate wind x coordinate
-					Windyalt = MidSegmenty - Median * MedianDiry; // alternate wind y coordinate
-					// find the solution which is on the good side of the GNSS vectors origin.
-					if ( (Windx*Windx+Windy*Windy) > (Windxalt*Windxalt+Windyalt*Windyalt) ) { // Pick wind coordinates closest to GNSS vectors origin.
-						Windx = Windxalt;
-						Windy = Windyalt;
-					}
-					// low pass filter on wind in function of segment and median size. Larger segment and median size increase filter cutoff frequency                                               
-					fcWind = 0.02 * 17.0 / Segment * Median; // fc low pass filter
-					fcWind1 = fcWind / (fcWind + 0.1); 
-					fcWind2 = 1 - fcWind1;
-					FilteredWindx = fcWind1 * FilteredWindx + fcWind2 * Windx;
-					FilteredWindy = fcWind1 * FilteredWindy + fcWind2 * Windy;
-					// using GNSS speed and wind speed, compute Vh = TAS heading
-					VhHeading = M_PI + atan2(Vgx-Windx, Vgy-Windy);
-					if ( VhHeading < 0 ) VhHeading = VhHeading + 2.0 * M_PI;
-					VhHeading = VhHeading * 180.0 / M_PI;
-					gotwind = true;
-				}
-			}
-			// slide/update  samples window
-			if ( i <14 ) {
-				Vgxpast[i+1] = Vgxpast[i];
-				Vgypast[i+1] = Vgypast[i];
-				Vhbipast[i+1] = Vhbipast[i];
-			}
-			Vgxpast[0] = Vgx;
-			Vgypast[0] = Vgy;
-			Vhbipast[0] = Vhbi;
-		}                                            
-		#endif
+		// [3a.3.2] (db03a56) lignes 1464 a 1710 deplacees dans FusionCore.cpp : FusionAirStep() (09/12/2026)
+		FusionAirStep();
 				
 		//
 		// Eckhard code
