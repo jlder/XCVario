@@ -90,9 +90,9 @@
 	float KP0 = -0.01; 
 	float KPa2 = 2.28;
 	float Aoa2 = 0.0;
-	float CLA = 5.75;
-	float KAoB = -3.5; // MOD#1 Latest signs
-	float KGx = 4.1;
+	// float CLA deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
+	// float KAoB deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
+	// float KGx deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
  	float SURFACE = 10.53;
 	float WEIGHT = 273;
 	float WINGLOAD = WEIGHT / SURFACE;
@@ -109,9 +109,9 @@
 	float KP0 = -0.058; 
 	float KPa2 = 1.29;
 	float Aoa2 = 0.0052;
-	float CLA = 5.98;
-	float KAoB = -2.97; // MOD#1 Latest signs
-	float KGx = 12.0;
+	// float CLA deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
+	// float KAoB deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
+	// float KGx deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
  	float SURFACE = 10.5;
 	float WEIGHT = 408;
 	float WINGLOAD = WEIGHT / SURFACE;
@@ -212,7 +212,7 @@ float AccelModulePrimLevel = 0.0;
 // dynKp deplace dans Mahony.cpp (etape 3a.2, 07/12/2026)
 float DynPeriodVelbi = 8.0;
 float DynPeriodVelbiLow = 2.0;
-float WingLoad = 40.0;
+// float WingLoad deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
 float GravModuleLP = 0.0;
 
 
@@ -293,23 +293,23 @@ mpud::float_axes_t GravIMU;
 mpud::float_axes_t gravISUNEDBODY;
 
 // installation and calibration variables
-mpud::float_axes_t currentAccelBias;
-mpud::float_axes_t currentAccelGain;
+// mpud::float_axes_t currentAccelBias deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
+// mpud::float_axes_t currentAccelGain deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
 mpud::float_axes_t GroundGyroBias;
 mpud::float_axes_t NewGroundGyroBias;
 // get installation parameters tilt, sway, distCG
 // compute trigonometry
-float DistCGVario = 0.0; // distance from CG to vario
+// float DistCGVario deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
 float Sway = 0.0; // vario installation roll angle
 float Tilt = 0.0; // vario installation pitch angle
-float S_S = 0.0; // sinus Sway
-float S_T = 0.0; // sinus Tilt
-float C_S = 1.0; // cos Sway
-float C_T = 1.0; // cos tilt
-float STmultSS = 0.0; // ST * SS
-float STmultCS = 0.0; // ST * CS
-float SSmultCT = 0.0; // SS * CT
-float CTmultCS = 1.0; // CT * CS
+// float S_S deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
+// float S_T deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
+// float C_S deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
+// float C_T deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
+// float STmultSS deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
+// float STmultCS deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
+// float SSmultCT deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
+// float CTmultCS deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
 
 
 //static char str[500]; 	// string for flight test message broadcast on wireless // TODO reduce size // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
@@ -350,10 +350,10 @@ float VbiPrim = 0.0;
 //static float WbiPrim = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
 float WbiPrim = 0.0;
 
-float opt_TE = 1;
+// float opt_TE deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
 
-float Mahonykp = 0.05;
-float MagdwickBeta = 0.002;
+// float Mahonykp deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
+// float MagdwickBeta deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
 float CurrentBeta;
 
 static int32_t cur_gyro_bias[3];
@@ -431,8 +431,8 @@ float LPEnergy = 1.0;
 bool LPEnergyChanged = true;
 float alphaEnergy;
 float betaEnergy;
-float PeriodVelbi = 8.0;
-float LastPeriodVelbi = 7.0;
+// float PeriodVelbi deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
+// float LastPeriodVelbi deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
 float fcVelbi1;
 float fcVelbi2;
 float fcVelbi_v_1;
@@ -440,11 +440,11 @@ float fcVelbi_v_2;
 float fcVelbi_w_1;
 float fcVelbi_w_2;
 
-float ALTbiN = 7.0;
-float TASbiN = 10.0;
-float VztotbiN = 10.0;
-bool NALTbiTASbiChanged = true;
-bool VztotbiNChanged = true;
+// float ALTbiN deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
+// float TASbiN deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
+// float VztotbiN deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
+// bool NALTbiTASbiChanged deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
+// bool VztotbiNChanged deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
 
 
 //static float Ubi = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)

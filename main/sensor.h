@@ -161,18 +161,28 @@ extern bool TSTstream;
 extern bool LABtest;
 extern bool AHRSstream;
 extern float localGravity;
-extern float VztotbiN;
+//extern float VztotbiN; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
+extern float & VztotbiN;
 extern float alphaEnergy;
 extern float betaEnergy;
-extern float PeriodVelbi;
-extern float LastPeriodVelbi;
-extern float Mahonykp;
-extern float MagdwickBeta;
-extern float ALTbiN;
-extern float TASbiN;
-extern bool NALTbiTASbiChanged;
-extern bool VztotbiNChanged;
-extern float opt_TE;
+//extern float PeriodVelbi; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
+extern float & PeriodVelbi;
+//extern float LastPeriodVelbi; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
+extern float & LastPeriodVelbi;
+//extern float Mahonykp; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
+extern float & Mahonykp;
+//extern float MagdwickBeta; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
+extern float & MagdwickBeta;
+//extern float ALTbiN; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
+extern float & ALTbiN;
+//extern float TASbiN; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
+extern float & TASbiN;
+//extern bool NALTbiTASbiChanged; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
+extern bool & NALTbiTASbiChanged;
+//extern bool VztotbiNChanged; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
+extern bool & VztotbiNChanged;
+//extern float opt_TE; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
+extern float & opt_TE;
 
 extern double RTKtime;
 extern float RTKEvel;

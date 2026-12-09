@@ -20,7 +20,8 @@ extern float q2;
 extern float q3;
 
 // gain de Mahony, defini dans sensor.cpp (deja declare dans sensor.h)
-extern float Mahonykp;
+//extern float Mahonykp; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
+extern float & Mahonykp;
 
 void MagdwickUpdateIMU(	float dt, float Beta, float gx, float gy, float gz, float ax, float ay, float az, float &AccelGravModule );
 void MahonyUpdateIMU(float dt, float gxraw, float gyraw, float gzraw, float ax, float ay, float az, float &AccelGravModule );

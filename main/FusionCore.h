@@ -24,6 +24,46 @@
 // deplace depuis sensor.cpp (ligne 539)
 #define GYRO_FS (mpud::GYRO_FS_250DPS)
 
+// Etape 3c.1 (09/12/2026) : parametres de la fusion (installation, calibration accel, reglages,
+// constantes planeur), regroupes dans une structure. Valeurs initiales identiques aux
+// anciennes definitions de sensor.cpp. Les anciens noms restent valables : ce sont des
+// references sur les membres de fusParams (definies dans FusionCore.cpp).
+struct FusionParams {
+#ifdef LS6
+	float CLA = 5.75;
+	float KAoB = -3.5; // MOD#1 Latest signs
+	float KGx = 4.1;
+#endif
+#ifdef VENTUS3
+	float CLA = 5.98;
+	float KAoB = -2.97; // MOD#1 Latest signs
+	float KGx = 12.0;
+#endif
+	float WingLoad = 40.0;
+	mpud::float_axes_t currentAccelBias;
+	mpud::float_axes_t currentAccelGain;
+	float DistCGVario = 0.0; // distance from CG to vario
+	float S_S = 0.0; // sinus Sway
+	float S_T = 0.0; // sinus Tilt
+	float C_S = 1.0; // cos Sway
+	float C_T = 1.0; // cos tilt
+	float STmultSS = 0.0; // ST * SS
+	float STmultCS = 0.0; // ST * CS
+	float SSmultCT = 0.0; // SS * CT
+	float CTmultCS = 1.0; // CT * CS
+	float opt_TE = 1;
+	float Mahonykp = 0.05;
+	float MagdwickBeta = 0.002;
+	float PeriodVelbi = 8.0;
+	float LastPeriodVelbi = 7.0;
+	float ALTbiN = 7.0;
+	float TASbiN = 10.0;
+	float VztotbiN = 10.0;
+	bool NALTbiTASbiChanged = true;
+	bool VztotbiNChanged = true;
+};
+extern FusionParams fusParams;
+
 // Variables de sensor.cpp utilisees par FusionCore.cpp.
 // Celles deja declarees dans sensor.h ou Attitude.h ne sont pas repetees.
 extern float              AccelGravModuleFilt;  // static retire dans sensor.cpp
@@ -63,11 +103,15 @@ extern SetGet             AoA;
 extern SetGet             AoB;
 extern uint16_t           BIAS_Init;
 extern AlphaBeta          CAS;
-extern float              CTmultCS;
-extern float              C_S;
-extern float              C_T;
+//extern float              CTmultCS; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
+extern float &             CTmultCS;
+//extern float              C_S; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
+extern float &             C_S;
+//extern float              C_T; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
+extern float &             C_T;
 extern float              CurrentBeta;
-extern float              DistCGVario;
+//extern float              DistCGVario; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
+extern float &             DistCGVario;
 extern float              DynPeriodVelbi;
 extern float              GnssTrack;
 extern AlphaBeta          GnssVx;
@@ -86,11 +130,16 @@ extern mpud::float_axes_t PrevaccelISUNEDMPU;
 extern mpud::float_axes_t PrevgyroRPS;
 extern float              PseudoHeadingPrim;
 extern AlphaBeta          RollAHRS;
-extern float              SSmultCT;
-extern float              STmultCS;
-extern float              STmultSS;
-extern float              S_S;
-extern float              S_T;
+//extern float              SSmultCT; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
+extern float &             SSmultCT;
+//extern float              STmultCS; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
+extern float &             STmultCS;
+//extern float              STmultSS; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
+extern float &             STmultSS;
+//extern float              S_S; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
+extern float &             S_S;
+//extern float              S_T; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
+extern float &             S_T;
 extern SetGet             TAS;
 extern SetGet             TASbi;
 extern AlphaBeta          Ub;
@@ -103,8 +152,10 @@ extern mpud::float_axes_t accelISUNEDBODY;
 extern AlphaBeta          accelNEDBODYx;
 extern AlphaBeta          accelNEDBODYy;
 extern AlphaBeta          accelNEDBODYz;
-extern mpud::float_axes_t currentAccelBias;
-extern mpud::float_axes_t currentAccelGain;
+//extern mpud::float_axes_t currentAccelBias; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
+extern mpud::float_axes_t & currentAccelBias;
+//extern mpud::float_axes_t currentAccelGain; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
+extern mpud::float_axes_t & currentAccelGain;
 extern float              fcVelbi1;
 extern float              fcVelbi2;
 extern float              fcVelbi_v_1;
@@ -129,11 +180,14 @@ extern LowPassFilter ALTbiLP;
 extern LowPassFilter AverageTotalEnergy;
 extern LowPassFilter BiasAoB;
 extern float         Bias_AoB;
-extern float         CLA;
+//extern float         CLA; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
+extern float &        CLA;
 extern float         DHeading;  // static retire dans sensor.cpp
 extern AlphaBeta     GnssVz;
-extern float         KAoB;
-extern float         KGx;
+//extern float         KAoB; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
+extern float &        KAoB;
+//extern float         KGx; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
+extern float &        KGx;
 extern AlphaBeta     PSerr;
 extern float         Rho;  // static retire dans sensor.cpp
 extern AlphaBeta     TASbiEnergy;
@@ -144,7 +198,8 @@ extern float         Vybi;  // static retire dans sensor.cpp
 extern float         Vzbaro;  // static retire dans sensor.cpp
 extern float         Vzbi;  // static retire dans sensor.cpp
 extern AlphaBeta     Vztotbi;
-extern float         WingLoad;
+//extern float         WingLoad; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
+extern float &        WingLoad;
 extern float         cosDHeading;  // static retire dans sensor.cpp
 extern float         dtStat;  // static retire dans sensor.cpp
 extern float         dtdynP;  // static retire dans sensor.cpp

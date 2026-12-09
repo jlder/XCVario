@@ -99,6 +99,35 @@
 #include "Attitude.h"
 #include "FusionCore.h"
 
+// Etape 3c.1 (09/12/2026) : instance unique des parametres de fusion, et references qui
+// gardent les anciens noms (declarees extern dans sensor.h, FusionCore.h et Attitude.h).
+FusionParams fusParams;
+float & CLA = fusParams.CLA;
+float & KAoB = fusParams.KAoB;
+float & KGx = fusParams.KGx;
+float & WingLoad = fusParams.WingLoad;
+mpud::float_axes_t & currentAccelBias = fusParams.currentAccelBias;
+mpud::float_axes_t & currentAccelGain = fusParams.currentAccelGain;
+float & DistCGVario = fusParams.DistCGVario;
+float & S_S = fusParams.S_S;
+float & S_T = fusParams.S_T;
+float & C_S = fusParams.C_S;
+float & C_T = fusParams.C_T;
+float & STmultSS = fusParams.STmultSS;
+float & STmultCS = fusParams.STmultCS;
+float & SSmultCT = fusParams.SSmultCT;
+float & CTmultCS = fusParams.CTmultCS;
+float & opt_TE = fusParams.opt_TE;
+float & Mahonykp = fusParams.Mahonykp;
+float & MagdwickBeta = fusParams.MagdwickBeta;
+float & PeriodVelbi = fusParams.PeriodVelbi;
+float & LastPeriodVelbi = fusParams.LastPeriodVelbi;
+float & ALTbiN = fusParams.ALTbiN;
+float & TASbiN = fusParams.TASbiN;
+float & VztotbiN = fusParams.VztotbiN;
+bool & NALTbiTASbiChanged = fusParams.NALTbiTASbiChanged;
+bool & VztotbiNChanged = fusParams.VztotbiNChanged;
+
 // Anciennes variables locales de processIMU (etape 3a.3.1), initialisees par FusionImuInit()
 static mpud::float_axes_t RawaccelISUNEDMPU;
 static float accelMaxx;
