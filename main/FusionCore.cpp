@@ -253,71 +253,138 @@ LowPassFilter & GyroBiasz = fusState.GyroBiasz;
 SetGet & TASbi = fusState.TASbi;
 SetGet & gyroCorrx = fusState.gyroCorrx;
 
+// Etape 3c.4 (10/12/2026) : instances uniques des variables de travail de la fusion, et references
+// qui gardent les anciens noms (static, sauf NAccel declaree extern dans FusionCore.h).
+FusionImuWork fusImuWork;
+FusionAirWork fusAirWork;
+
 // Anciennes variables locales de processIMU (etape 3a.3.1), initialisees par FusionImuInit()
-static mpud::float_axes_t RawaccelISUNEDMPU;
-static float accelMaxx;
-static float accelMaxy;
-static float accelMaxz;
-static float accelMinx;
-static float accelMiny;
-static float accelMinz;
-static float accelAvgx;
-static float accelAvgy;
-static float accelAvgz;
-static int16_t gyromodulestable;
-static float GyrxzAmplitudeBIdyn;
-static int16_t gyrostable;
-static int16_t averagecount;
-static float GxBias;
-static float GyBias;
-static float GzBias;
-static float Gravx;
-static float Gravy;
-static float Gravz;
-static float PitchInit;
-static float RollInit;
-static float YawInit;
-static int16_t AttitudeInit;
-float NAccel;  // declare dans FusionCore.h : ecrit dans les trames $S1 par processIMU
-static float PitchPrim;
-static float RollPrim;
+//static mpud::float_axes_t RawaccelISUNEDMPU; // remplace par une reference sur fusImuWork (etape 3c.4, 10/12/2026)
+static mpud::float_axes_t & RawaccelISUNEDMPU = fusImuWork.RawaccelISUNEDMPU;
+//static float accelMaxx; // remplace par une reference sur fusImuWork (etape 3c.4, 10/12/2026)
+static float & accelMaxx = fusImuWork.accelMaxx;
+//static float accelMaxy; // remplace par une reference sur fusImuWork (etape 3c.4, 10/12/2026)
+static float & accelMaxy = fusImuWork.accelMaxy;
+//static float accelMaxz; // remplace par une reference sur fusImuWork (etape 3c.4, 10/12/2026)
+static float & accelMaxz = fusImuWork.accelMaxz;
+//static float accelMinx; // remplace par une reference sur fusImuWork (etape 3c.4, 10/12/2026)
+static float & accelMinx = fusImuWork.accelMinx;
+//static float accelMiny; // remplace par une reference sur fusImuWork (etape 3c.4, 10/12/2026)
+static float & accelMiny = fusImuWork.accelMiny;
+//static float accelMinz; // remplace par une reference sur fusImuWork (etape 3c.4, 10/12/2026)
+static float & accelMinz = fusImuWork.accelMinz;
+//static float accelAvgx; // remplace par une reference sur fusImuWork (etape 3c.4, 10/12/2026)
+static float & accelAvgx = fusImuWork.accelAvgx;
+//static float accelAvgy; // remplace par une reference sur fusImuWork (etape 3c.4, 10/12/2026)
+static float & accelAvgy = fusImuWork.accelAvgy;
+//static float accelAvgz; // remplace par une reference sur fusImuWork (etape 3c.4, 10/12/2026)
+static float & accelAvgz = fusImuWork.accelAvgz;
+//static int16_t gyromodulestable; // remplace par une reference sur fusImuWork (etape 3c.4, 10/12/2026)
+static int16_t & gyromodulestable = fusImuWork.gyromodulestable;
+//static float GyrxzAmplitudeBIdyn; // remplace par une reference sur fusImuWork (etape 3c.4, 10/12/2026)
+static float & GyrxzAmplitudeBIdyn = fusImuWork.GyrxzAmplitudeBIdyn;
+//static int16_t gyrostable; // remplace par une reference sur fusImuWork (etape 3c.4, 10/12/2026)
+static int16_t & gyrostable = fusImuWork.gyrostable;
+//static int16_t averagecount; // remplace par une reference sur fusImuWork (etape 3c.4, 10/12/2026)
+static int16_t & averagecount = fusImuWork.averagecount;
+//static float GxBias; // remplace par une reference sur fusImuWork (etape 3c.4, 10/12/2026)
+static float & GxBias = fusImuWork.GxBias;
+//static float GyBias; // remplace par une reference sur fusImuWork (etape 3c.4, 10/12/2026)
+static float & GyBias = fusImuWork.GyBias;
+//static float GzBias; // remplace par une reference sur fusImuWork (etape 3c.4, 10/12/2026)
+static float & GzBias = fusImuWork.GzBias;
+//static float Gravx; // remplace par une reference sur fusImuWork (etape 3c.4, 10/12/2026)
+static float & Gravx = fusImuWork.Gravx;
+//static float Gravy; // remplace par une reference sur fusImuWork (etape 3c.4, 10/12/2026)
+static float & Gravy = fusImuWork.Gravy;
+//static float Gravz; // remplace par une reference sur fusImuWork (etape 3c.4, 10/12/2026)
+static float & Gravz = fusImuWork.Gravz;
+//static float PitchInit; // remplace par une reference sur fusImuWork (etape 3c.4, 10/12/2026)
+static float & PitchInit = fusImuWork.PitchInit;
+//static float RollInit; // remplace par une reference sur fusImuWork (etape 3c.4, 10/12/2026)
+static float & RollInit = fusImuWork.RollInit;
+//static float YawInit; // remplace par une reference sur fusImuWork (etape 3c.4, 10/12/2026)
+static float & YawInit = fusImuWork.YawInit;
+//static int16_t AttitudeInit; // remplace par une reference sur fusImuWork (etape 3c.4, 10/12/2026)
+static int16_t & AttitudeInit = fusImuWork.AttitudeInit;
+//float NAccel;  // declare dans FusionCore.h : ecrit dans les trames $S1 par processIMU // remplace par une reference sur fusImuWork (etape 3c.4, 10/12/2026)
+float & NAccel = fusImuWork.NAccel;
+//static float PitchPrim; // remplace par une reference sur fusImuWork (etape 3c.4, 10/12/2026)
+static float & PitchPrim = fusImuWork.PitchPrim;
+//static float RollPrim; // remplace par une reference sur fusImuWork (etape 3c.4, 10/12/2026)
+static float & RollPrim = fusImuWork.RollPrim;
 
 // Anciennes variables locales de readSensors (etape 3a.3.2), initialisees par FusionAirInit()
-static float CL;
-static float prevCL;
-static float dAoA;
-static float AoARaw;
-static float AccelzFiltAoA;
-static float Vgx;
-static float Vgy;
-static float VgxPrev;
-static float VgyPrev;
-static float Vgxpast[15];
-static float Vgypast[15];
-static float Vhbipast[15];
-static float DeltaVgx;
-static float DeltaVgy;
-static float SegmentSquare;
-static float Segment;
-static float MidSegmentx;
-static float MidSegmenty;
-static float Median;
-static float MedianDirx;
-static float MedianDiry;
-static float Windx;
-static float Windy;
-static float Windxalt;
-static float Windyalt;
-static float fcWind;
-static float fcWind1;
-static float fcWind2;
-static float FilteredWindx;
-static float FilteredWindy;
-static float VhPrev;
-static float VhAvg;
-static float VhHeading;
-static bool ALTbiFirstPass;
-static int16_t tickDSR;
+//static float CL; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static float & CL = fusAirWork.CL;
+//static float prevCL; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static float & prevCL = fusAirWork.prevCL;
+//static float dAoA; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static float & dAoA = fusAirWork.dAoA;
+//static float AoARaw; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static float & AoARaw = fusAirWork.AoARaw;
+//static float AccelzFiltAoA; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static float & AccelzFiltAoA = fusAirWork.AccelzFiltAoA;
+//static float Vgx; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static float & Vgx = fusAirWork.Vgx;
+//static float Vgy; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static float & Vgy = fusAirWork.Vgy;
+//static float VgxPrev; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static float & VgxPrev = fusAirWork.VgxPrev;
+//static float VgyPrev; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static float & VgyPrev = fusAirWork.VgyPrev;
+//static float Vgxpast[15]; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static float (&Vgxpast)[15] = fusAirWork.Vgxpast;
+//static float Vgypast[15]; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static float (&Vgypast)[15] = fusAirWork.Vgypast;
+//static float Vhbipast[15]; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static float (&Vhbipast)[15] = fusAirWork.Vhbipast;
+//static float DeltaVgx; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static float & DeltaVgx = fusAirWork.DeltaVgx;
+//static float DeltaVgy; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static float & DeltaVgy = fusAirWork.DeltaVgy;
+//static float SegmentSquare; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static float & SegmentSquare = fusAirWork.SegmentSquare;
+//static float Segment; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static float & Segment = fusAirWork.Segment;
+//static float MidSegmentx; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static float & MidSegmentx = fusAirWork.MidSegmentx;
+//static float MidSegmenty; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static float & MidSegmenty = fusAirWork.MidSegmenty;
+//static float Median; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static float & Median = fusAirWork.Median;
+//static float MedianDirx; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static float & MedianDirx = fusAirWork.MedianDirx;
+//static float MedianDiry; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static float & MedianDiry = fusAirWork.MedianDiry;
+//static float Windx; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static float & Windx = fusAirWork.Windx;
+//static float Windy; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static float & Windy = fusAirWork.Windy;
+//static float Windxalt; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static float & Windxalt = fusAirWork.Windxalt;
+//static float Windyalt; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static float & Windyalt = fusAirWork.Windyalt;
+//static float fcWind; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static float & fcWind = fusAirWork.fcWind;
+//static float fcWind1; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static float & fcWind1 = fusAirWork.fcWind1;
+//static float fcWind2; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static float & fcWind2 = fusAirWork.fcWind2;
+//static float FilteredWindx; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static float & FilteredWindx = fusAirWork.FilteredWindx;
+//static float FilteredWindy; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static float & FilteredWindy = fusAirWork.FilteredWindy;
+//static float VhPrev; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static float & VhPrev = fusAirWork.VhPrev;
+//static float VhAvg; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static float & VhAvg = fusAirWork.VhAvg;
+//static float VhHeading; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static float & VhHeading = fusAirWork.VhHeading;
+//static bool ALTbiFirstPass; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static bool & ALTbiFirstPass = fusAirWork.ALTbiFirstPass;
+//static int16_t tickDSR; // remplace par une reference sur fusAirWork (etape 3c.4, 10/12/2026)
+static int16_t & tickDSR = fusAirWork.tickDSR;
 
 void FusionImuInit()
 {

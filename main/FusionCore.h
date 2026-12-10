@@ -174,7 +174,8 @@ struct FusionState {
 	AlphaBeta accelNEDBODYy;
 	AlphaBeta accelNEDBODYz;
 //	float accelNEDBODYzNorm; // valeur 0 explicite : plus de constructeur global (etape 3c.3c, 10/12/2026)
-	float accelNEDBODYzNorm = 9.81;
+//	float accelNEDBODYzNorm = 9.81; // facteur de charge en g et non en m/s2 (etape 3c.4, 10/12/2026)
+	float accelNEDBODYzNorm = 1.0;
 	AlphaBeta GyroModule;
 	AlphaBeta AccelModule;
 	AlphaBeta RollAHRS;
@@ -195,7 +196,8 @@ struct FusionState {
 	float sinDHeading = 0.0;
 	float Bias_AoB = 0.0;
 //	float Rho; // valeur 0 explicite : plus de constructeur global (etape 3c.3c, 10/12/2026)
-	float Rho = 1.226;
+//	float Rho = 1.226; // coherence avec RhoSLISA (etape 3c.4, 10/12/2026)
+	float Rho = RhoSLISA;
 	float Rhocorr = RhoSLISA;
 	float Vzbaro = 0.0;
 	float Vxbi = 0.0;
@@ -219,6 +221,79 @@ struct FusionState {
 	SetGet AoB;
 };
 extern FusionState fusState;
+
+// Etape 3c.4 (10/12/2026) : variables de travail de la fusion regroupees dans deux structures.
+// Ce sont les anciennes variables locales de processIMU et de readSensors, devenues static
+// dans FusionCore.cpp aux etapes 3a.3.1 et 3a.3.2 ; elles y gardent leur nom par des
+// references static. Valeur 0 explicite (static mises a zero) : pas de constructeur global.
+struct FusionImuWork {
+	mpud::float_axes_t RawaccelISUNEDMPU; // xyz[3] = {0} dans axes_t
+	float accelMaxx = 0.0;
+	float accelMaxy = 0.0;
+	float accelMaxz = 0.0;
+	float accelMinx = 0.0;
+	float accelMiny = 0.0;
+	float accelMinz = 0.0;
+	float accelAvgx = 0.0;
+	float accelAvgy = 0.0;
+	float accelAvgz = 0.0;
+	int16_t gyromodulestable = 0;
+	float GyrxzAmplitudeBIdyn = 0.0;
+	int16_t gyrostable = 0;
+	int16_t averagecount = 0;
+	float GxBias = 0.0;
+	float GyBias = 0.0;
+	float GzBias = 0.0;
+	float Gravx = 0.0;
+	float Gravy = 0.0;
+	float Gravz = 0.0;
+	float PitchInit = 0.0;
+	float RollInit = 0.0;
+	float YawInit = 0.0;
+	int16_t AttitudeInit = 0;
+	float NAccel = 0.0;
+	float PitchPrim = 0.0;
+	float RollPrim = 0.0;
+};
+extern FusionImuWork fusImuWork;
+struct FusionAirWork {
+	float CL = 0.0;
+	float prevCL = 0.0;
+	float dAoA = 0.0;
+	float AoARaw = 0.0;
+	float AccelzFiltAoA = 0.0;
+	float Vgx = 0.0;
+	float Vgy = 0.0;
+	float VgxPrev = 0.0;
+	float VgyPrev = 0.0;
+	float Vgxpast[15] = {};
+	float Vgypast[15] = {};
+	float Vhbipast[15] = {};
+	float DeltaVgx = 0.0;
+	float DeltaVgy = 0.0;
+	float SegmentSquare = 0.0;
+	float Segment = 0.0;
+	float MidSegmentx = 0.0;
+	float MidSegmenty = 0.0;
+	float Median = 0.0;
+	float MedianDirx = 0.0;
+	float MedianDiry = 0.0;
+	float Windx = 0.0;
+	float Windy = 0.0;
+	float Windxalt = 0.0;
+	float Windyalt = 0.0;
+	float fcWind = 0.0;
+	float fcWind1 = 0.0;
+	float fcWind2 = 0.0;
+	float FilteredWindx = 0.0;
+	float FilteredWindy = 0.0;
+	float VhPrev = 0.0;
+	float VhAvg = 0.0;
+	float VhHeading = 0.0;
+	bool ALTbiFirstPass = false;
+	int16_t tickDSR = 0;
+};
+extern FusionAirWork fusAirWork;
 
 // Variables de sensor.cpp utilisees par FusionCore.cpp.
 // Celles deja declarees dans sensor.h ou Attitude.h ne sont pas repetees.
@@ -476,7 +551,8 @@ extern LowPassFilter & temperatureLP;
 
 // Ancienne variable locale de processIMU, definie dans FusionCore.cpp ;
 // processIMU l'ecrit toujours dans les trames $S1.
-extern float NAccel;
+//extern float NAccel; // remplace par une reference sur fusImuWork (etape 3c.4, 10/12/2026)
+extern float & NAccel;
 
 void FusionImuInit();
 void FusionImuGyro( const mpud::raw_axes_t &gyroRaw );
