@@ -91,6 +91,11 @@ struct FusionAirIn {
 };
 extern FusionAirIn fusAirIn;
 
+// copie identique de sensor.cpp (ligne 413), utilisee par FusionAirStep() et par la valeur
+// initiale de FusionState::Rhocorr ; une redefinition identique d'une macro est permise en C++.
+// Remonte ici depuis la fin du fichier (etape 3c.3b, 10/12/2026).
+#define RhoSLISA 1.225
+
 // Etape 3c.3a (10/12/2026) : etat IMU de la fusion (filtres, attitude, quaternion, vitesses
 // baro-inertielles, biais et gravite sol) regroupe dans une structure. L'etat Air y sera
 // ajoute en 3c.3b. Valeurs initiales identiques aux anciennes definitions de sensor.cpp.
@@ -170,6 +175,35 @@ struct FusionState {
 	LowPassFilter GyroBiasz;
 	SetGet TASbi;
 	SetGet gyroCorrx;
+	// etat Air de la fusion (vitesses air et baro-inertielles, altitudes, energie totale,
+	// densite, incidence et derapage), ajoute a l'etape 3c.3b (10/12/2026)
+	float Vh = 0.0;
+	float DHeading = 0.0;
+	float cosDHeading = 1.0;
+	float sinDHeading = 0.0;
+	float Bias_AoB = 0.0;
+	float Rho;
+	float Rhocorr = RhoSLISA;
+	float Vzbaro = 0.0;
+	float Vxbi = 0.0;
+	float Vybi = 0.0;
+	float Vzbi = 0.0;
+	float ALTbi = 0.0;
+	AlphaBeta ALTbiEnergy;
+	AlphaBeta TASbiEnergy;
+	AlphaBeta CAS;
+	AlphaBeta ALT;
+	AlphaBeta Ub;
+	AlphaBeta Vb;
+	AlphaBeta Wb;
+	LowPassFilter AverageTotalEnergy;
+	LowPassFilter BiasAoB;
+	AlphaBeta Vztotbi;
+	LowPassFilter ALTbiLP;
+	LowPassFilter TASbiLP;
+	SetGet TAS;
+	SetGet AoA;
+	SetGet AoB;
 };
 extern FusionState fusState;
 
@@ -189,7 +223,8 @@ extern float &             GRAVITY;  // static retire dans sensor.cpp
 extern float &             GravityModule;  // static retire dans sensor.cpp
 //extern float              Pitch;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
 extern float &             Pitch;  // static retire dans sensor.cpp
-extern float              Rhocorr;  // static retire dans sensor.cpp
+//extern float              Rhocorr;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3b, 10/12/2026)
+extern float &             Rhocorr;  // static retire dans sensor.cpp
 //extern float              Roll;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
 extern float &             Roll;  // static retire dans sensor.cpp
 //extern float              RollModule;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
@@ -239,11 +274,14 @@ extern char               str[500];  // static retire dans sensor.cpp
 extern AlphaBeta &         AccelModule;
 //extern float              AccelModulePrimLevel; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
 extern float &             AccelModulePrimLevel;
-extern SetGet             AoA;
-extern SetGet             AoB;
+//extern SetGet             AoA; // remplace par une reference sur fusState (etape 3c.3b, 10/12/2026)
+extern SetGet &            AoA;
+//extern SetGet             AoB; // remplace par une reference sur fusState (etape 3c.3b, 10/12/2026)
+extern SetGet &            AoB;
 //extern uint16_t           BIAS_Init; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
 extern uint16_t &          BIAS_Init;
-extern AlphaBeta          CAS;
+//extern AlphaBeta          CAS; // remplace par une reference sur fusState (etape 3c.3b, 10/12/2026)
+extern AlphaBeta &         CAS;
 //extern float              CTmultCS; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
 extern float &             CTmultCS;
 //extern float              C_S; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
@@ -300,16 +338,20 @@ extern float &             STmultSS;
 extern float &             S_S;
 //extern float              S_T; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
 extern float &             S_T;
-extern SetGet             TAS;
+//extern SetGet             TAS; // remplace par une reference sur fusState (etape 3c.3b, 10/12/2026)
+extern SetGet &            TAS;
 //extern SetGet             TASbi; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
 extern SetGet &            TASbi;
-extern AlphaBeta          Ub;
+//extern AlphaBeta          Ub; // remplace par une reference sur fusState (etape 3c.3b, 10/12/2026)
+extern AlphaBeta &         Ub;
 //extern AlphaBeta          UiPrimF; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
 extern AlphaBeta &         UiPrimF;
-extern AlphaBeta          Vb;
+//extern AlphaBeta          Vb; // remplace par une reference sur fusState (etape 3c.3b, 10/12/2026)
+extern AlphaBeta &         Vb;
 //extern AlphaBeta          ViPrimF; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
 extern AlphaBeta &         ViPrimF;
-extern AlphaBeta          Wb;
+//extern AlphaBeta          Wb; // remplace par une reference sur fusState (etape 3c.3b, 10/12/2026)
+extern AlphaBeta &         Wb;
 //extern AlphaBeta          WiPrimF; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
 extern AlphaBeta &         WiPrimF;
 //extern mpud::float_axes_t accelISUNEDBODY; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
@@ -356,16 +398,24 @@ extern AlphaBeta &         gyroNEDz;
 extern mpud::float_axes_t & gyroRPS;
 
 // Etape 3a.3.2 : variables de sensor.cpp utilisees en plus par FusionAirInit() et FusionAirStep()
-extern AlphaBeta     ALT;
-extern float         ALTbi;  // static retire dans sensor.cpp
-extern AlphaBeta     ALTbiEnergy;
-extern LowPassFilter ALTbiLP;
-extern LowPassFilter AverageTotalEnergy;
-extern LowPassFilter BiasAoB;
-extern float         Bias_AoB;
+//extern AlphaBeta     ALT; // remplace par une reference sur fusState (etape 3c.3b, 10/12/2026)
+extern AlphaBeta &    ALT;
+//extern float         ALTbi;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3b, 10/12/2026)
+extern float &        ALTbi;  // static retire dans sensor.cpp
+//extern AlphaBeta     ALTbiEnergy; // remplace par une reference sur fusState (etape 3c.3b, 10/12/2026)
+extern AlphaBeta &    ALTbiEnergy;
+//extern LowPassFilter ALTbiLP; // remplace par une reference sur fusState (etape 3c.3b, 10/12/2026)
+extern LowPassFilter & ALTbiLP;
+//extern LowPassFilter AverageTotalEnergy; // remplace par une reference sur fusState (etape 3c.3b, 10/12/2026)
+extern LowPassFilter & AverageTotalEnergy;
+//extern LowPassFilter BiasAoB; // remplace par une reference sur fusState (etape 3c.3b, 10/12/2026)
+extern LowPassFilter & BiasAoB;
+//extern float         Bias_AoB; // remplace par une reference sur fusState (etape 3c.3b, 10/12/2026)
+extern float &        Bias_AoB;
 //extern float         CLA; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
 extern float &        CLA;
-extern float         DHeading;  // static retire dans sensor.cpp
+//extern float         DHeading;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3b, 10/12/2026)
+extern float &        DHeading;  // static retire dans sensor.cpp
 //extern AlphaBeta     GnssVz; // remplace par une reference sur fusAirIn (etape 3c.2, 09/12/2026)
 extern AlphaBeta &    GnssVz;
 //extern float         KAoB; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
@@ -374,33 +424,42 @@ extern float &        KAoB;
 extern float &        KGx;
 //extern AlphaBeta     PSerr; // remplace par une reference sur fusAirIn (etape 3c.2, 09/12/2026)
 extern AlphaBeta &    PSerr;
-extern float         Rho;  // static retire dans sensor.cpp
-extern AlphaBeta     TASbiEnergy;
-extern LowPassFilter TASbiLP;
-extern float         Vh;  // static retire dans sensor.cpp
-extern float         Vxbi;  // static retire dans sensor.cpp
-extern float         Vybi;  // static retire dans sensor.cpp
-extern float         Vzbaro;  // static retire dans sensor.cpp
-extern float         Vzbi;  // static retire dans sensor.cpp
-extern AlphaBeta     Vztotbi;
+//extern float         Rho;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3b, 10/12/2026)
+extern float &        Rho;  // static retire dans sensor.cpp
+//extern AlphaBeta     TASbiEnergy; // remplace par une reference sur fusState (etape 3c.3b, 10/12/2026)
+extern AlphaBeta &    TASbiEnergy;
+//extern LowPassFilter TASbiLP; // remplace par une reference sur fusState (etape 3c.3b, 10/12/2026)
+extern LowPassFilter & TASbiLP;
+//extern float         Vh;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3b, 10/12/2026)
+extern float &        Vh;  // static retire dans sensor.cpp
+//extern float         Vxbi;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3b, 10/12/2026)
+extern float &        Vxbi;  // static retire dans sensor.cpp
+//extern float         Vybi;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3b, 10/12/2026)
+extern float &        Vybi;  // static retire dans sensor.cpp
+//extern float         Vzbaro;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3b, 10/12/2026)
+extern float &        Vzbaro;  // static retire dans sensor.cpp
+//extern float         Vzbi;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3b, 10/12/2026)
+extern float &        Vzbi;  // static retire dans sensor.cpp
+//extern AlphaBeta     Vztotbi; // remplace par une reference sur fusState (etape 3c.3b, 10/12/2026)
+extern AlphaBeta &    Vztotbi;
 //extern float         WingLoad; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
 extern float &        WingLoad;
-extern float         cosDHeading;  // static retire dans sensor.cpp
+//extern float         cosDHeading;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3b, 10/12/2026)
+extern float &        cosDHeading;  // static retire dans sensor.cpp
 //extern float         dtStat;  // static retire dans sensor.cpp // remplace par une reference sur fusAirIn (etape 3c.2, 09/12/2026)
 extern float &        dtStat;  // static retire dans sensor.cpp
 //extern float         dtdynP;  // static retire dans sensor.cpp // remplace par une reference sur fusAirIn (etape 3c.2, 09/12/2026)
 extern float &        dtdynP;  // static retire dans sensor.cpp
 //extern SetGet        dynP; // remplace par une reference sur fusAirIn (etape 3c.2, 09/12/2026)
 extern SetGet &       dynP;
-extern float         sinDHeading;  // static retire dans sensor.cpp
+//extern float         sinDHeading;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3b, 10/12/2026)
+extern float &        sinDHeading;  // static retire dans sensor.cpp
 //extern SetGet        statP; // remplace par une reference sur fusAirIn (etape 3c.2, 09/12/2026)
 extern SetGet &       statP;
 //extern LowPassFilter temperatureLP; // remplace par une reference sur fusAirIn (etape 3c.2, 09/12/2026)
 extern LowPassFilter & temperatureLP;
 
-// copie identique de sensor.cpp (ligne 407), utilisee par FusionAirStep() ;
-// une redefinition identique d'une macro est permise en C++.
-#define RhoSLISA 1.225
+// #define RhoSLISA deplace avant struct FusionState (etape 3c.3b, 10/12/2026)
 
 // Ancienne variable locale de processIMU, definie dans FusionCore.cpp ;
 // processIMU l'ecrit toujours dans les trames $S1.
