@@ -73,8 +73,10 @@ extern FusionParams fusParams;
 struct FusionImuIn {
 	mpud::float_axes_t accelG;
 	mpud::float_axes_t gyroDPS;
-	int64_t gyroTime; // time stamp for gyros
-	int64_t prevgyroTime;
+//	int64_t gyroTime; // time stamp for gyros // valeur 0 explicite : plus de constructeur global (etape 3c.3c, 10/12/2026)
+	int64_t gyroTime = 0; // time stamp for gyros
+//	int64_t prevgyroTime; // valeur 0 explicite : plus de constructeur global (etape 3c.3c, 10/12/2026)
+	int64_t prevgyroTime = 0;
 	float dtGyr = PERIOD40HZ; // period between last gyro samples
 };
 extern FusionImuIn fusImuIn;
@@ -135,8 +137,10 @@ struct FusionState {
 	float ViPrim = 0.0;
 	float WiPrim = 0.0;
 	float TASbiSquare = 0.0;
-	float GnssTrack; // MOD#4 gyro bias
-	float PseudoHeadingPrim; // MOD#4 gyro bias
+//	float GnssTrack; // MOD#4 gyro bias // valeur 0 explicite : plus de constructeur global (etape 3c.3c, 10/12/2026)
+	float GnssTrack = 0.0; // MOD#4 gyro bias
+//	float PseudoHeadingPrim; // MOD#4 gyro bias // valeur 0 explicite : plus de constructeur global (etape 3c.3c, 10/12/2026)
+	float PseudoHeadingPrim = 0.0; // MOD#4 gyro bias
 	mpud::float_axes_t GravIMU;
 	mpud::float_axes_t gravISUNEDBODY;
 	mpud::float_axes_t GroundGyroBias;
@@ -144,15 +148,22 @@ struct FusionState {
 	float UbiPrim = 0.0;
 	float VbiPrim = 0.0;
 	float WbiPrim = 0.0;
-	float CurrentBeta;
+//	float CurrentBeta; // valeur 0 explicite : plus de constructeur global (etape 3c.3c, 10/12/2026)
+	float CurrentBeta = 0.0;
 	uint16_t BIAS_Init = 0; // Bias initialization status (0= no init, n = nth bias calculation
 	float GRAVITY = 9.807;
-	float fcVelbi1;
-	float fcVelbi2;
-	float fcVelbi_v_1;
-	float fcVelbi_v_2;
-	float fcVelbi_w_1;
-	float fcVelbi_w_2;
+//	float fcVelbi1; // valeur 0 explicite : plus de constructeur global (etape 3c.3c, 10/12/2026)
+	float fcVelbi1 = 0.0;
+//	float fcVelbi2; // valeur 0 explicite : plus de constructeur global (etape 3c.3c, 10/12/2026)
+	float fcVelbi2 = 1.0;
+//	float fcVelbi_v_1; // valeur 0 explicite : plus de constructeur global (etape 3c.3c, 10/12/2026)
+	float fcVelbi_v_1 = 0.0;
+//	float fcVelbi_v_2; // valeur 0 explicite : plus de constructeur global (etape 3c.3c, 10/12/2026)
+	float fcVelbi_v_2 = 1.0;
+//	float fcVelbi_w_1; // valeur 0 explicite : plus de constructeur global (etape 3c.3c, 10/12/2026)
+	float fcVelbi_w_1 = 0.0;
+//	float fcVelbi_w_2; // valeur 0 explicite : plus de constructeur global (etape 3c.3c, 10/12/2026)
+	float fcVelbi_w_2 = 1.0;
 	float Ubi = 0.0;
 	float Vbi = 0.0;
 	float Wbi = 0.0;
@@ -162,7 +173,8 @@ struct FusionState {
 	AlphaBeta accelNEDBODYx;
 	AlphaBeta accelNEDBODYy;
 	AlphaBeta accelNEDBODYz;
-	float accelNEDBODYzNorm;
+//	float accelNEDBODYzNorm; // valeur 0 explicite : plus de constructeur global (etape 3c.3c, 10/12/2026)
+	float accelNEDBODYzNorm = 9.81;
 	AlphaBeta GyroModule;
 	AlphaBeta AccelModule;
 	AlphaBeta RollAHRS;
@@ -182,7 +194,8 @@ struct FusionState {
 	float cosDHeading = 1.0;
 	float sinDHeading = 0.0;
 	float Bias_AoB = 0.0;
-	float Rho;
+//	float Rho; // valeur 0 explicite : plus de constructeur global (etape 3c.3c, 10/12/2026)
+	float Rho = 1.226;
 	float Rhocorr = RhoSLISA;
 	float Vzbaro = 0.0;
 	float Vxbi = 0.0;
