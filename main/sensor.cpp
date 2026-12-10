@@ -204,16 +204,16 @@ mpud::float_axes_t gyroDPS_Prev;
 float deltaGyroModule = 0.0;	// gyro module alfa/beta filter for gyro stability test
 float GyroModulePrimFilt = 0.0;
 float GyroModuleFilt = 0.0;
-float GyroModulePrimLevel = 0.0;
+// float GyroModulePrimLevel deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 float deltaAccelModule = 0.0;	// accel module alfa/beta filter for gyro stability test
 float AccelModulePrimFilt = 0.0;
 float AccelModuleFilt = 0.0;
-float AccelModulePrimLevel = 0.0;
+// float AccelModulePrimLevel deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 // dynKp deplace dans Mahony.cpp (etape 3a.2, 07/12/2026)
-float DynPeriodVelbi = 8.0;
+// float DynPeriodVelbi deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 float DynPeriodVelbiLow = 2.0;
 // float WingLoad deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
-float GravModuleLP = 0.0;
+// float GravModuleLP deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 
 
 // Magnetic sensor / compass
@@ -222,52 +222,52 @@ BTSender btsender;
 
 // IMU variables	
 mpud::float_axes_t accelISUNEDMPU;
-mpud::float_axes_t PrevaccelISUNEDMPU;
-mpud::float_axes_t accelISUNEDBODY;	
-mpud::float_axes_t gyroRPS;
-mpud::float_axes_t PrevgyroRPS;
-mpud::float_axes_t gyroISUNEDMPU;
-mpud::float_axes_t gyroISUNEDBODY;
-mpud::float_axes_t gyroCorr;
+// mpud::float_axes_t PrevaccelISUNEDMPU deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
+// mpud::float_axes_t accelISUNEDBODY deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
+// mpud::float_axes_t gyroRPS deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
+// mpud::float_axes_t PrevgyroRPS deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
+// mpud::float_axes_t gyroISUNEDMPU deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
+// mpud::float_axes_t gyroISUNEDBODY deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
+// mpud::float_axes_t gyroCorr deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 //static float GravityModule = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
-float GravityModule = 0.0;
+// float GravityModule deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 //static float AccelGravModuleFilt = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
-float AccelGravModuleFilt = 0.0;
+// float AccelGravModuleFilt deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 //static int32_t gyrobiastemptimer = 0; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
-int32_t gyrobiastemptimer = 0;
+// int32_t gyrobiastemptimer deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 // integralFBx, integralFBy, integralFBz deplaces dans Mahony.cpp (etape 3a.2, 07/12/2026)
 //static float Pitch = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
-float Pitch = 0.0;
+// float Pitch deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 //static float Roll = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
-float Roll = 0.0;
+// float Roll deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 //static float RollModule = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
-float RollModule = 0.0;
+// float RollModule deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 //static float RollModuleLevel = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
-float RollModuleLevel = 0.0;
+// float RollModuleLevel deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 //static float Yaw = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
-float Yaw = 0.0;
+// float Yaw deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 //static float q0 = 1.0; // static retire : partage avec Magdwick.cpp et Mahony.cpp (etape 3a.2, 07/12/2026)
-float q0 = 1.0;
+// float q0 deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 //static float q1 = 0.0; // static retire : partage avec Magdwick.cpp et Mahony.cpp (etape 3a.2, 07/12/2026)
-float q1 = 0.0;
+// float q1 deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 //static float q2 = 0.0; // static retire : partage avec Magdwick.cpp et Mahony.cpp (etape 3a.2, 07/12/2026)
-float q2 = 0.0;
+// float q2 deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 //static float q3 = 0.0; // static retire : partage avec Magdwick.cpp et Mahony.cpp (etape 3a.2, 07/12/2026)
-float q3 = 0.0;
+// float q3 deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 //static float BiasQuatGx = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
-float BiasQuatGx = 0.0;
+// float BiasQuatGx deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 //static float BiasQuatGy = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
-float BiasQuatGy = 0.0;
+// float BiasQuatGy deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 //static float BiasQuatGz = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
-float BiasQuatGz = 0.0;
+// float BiasQuatGz deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 //static float cosRoll = 1.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
-float cosRoll = 1.0;
+// float cosRoll deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 //static float sinRoll = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
-float sinRoll = 0.0;
+// float sinRoll deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 //static float cosPitch = 1.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
-float cosPitch = 1.0;
+// float cosPitch deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 //static float sinPitch = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
-float sinPitch = 0.0;
+// float sinPitch deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 //static float Vh = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.2, 09/12/2026)
 float Vh = 0.0;
 //static float DHeading = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.2, 09/12/2026)
@@ -277,26 +277,26 @@ float cosDHeading = 1.0;
 //static float sinDHeading = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.2, 09/12/2026)
 float sinDHeading = 0.0;
 //static float UiPrim = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
-float UiPrim = 0.0;
+// float UiPrim deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 //static float ViPrim = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
-float ViPrim = 0.0;
+// float ViPrim deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 //static float WiPrim = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
-float WiPrim = 0.0;
+// float WiPrim deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 //static float TASbiSquare = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
-float TASbiSquare = 0.0;
+// float TASbiSquare deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 
-float GnssTrack;// MOD#4 gyro bias
-float PseudoHeadingPrim;// MOD#4 gyro bias
+// float GnssTrack deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
+// float PseudoHeadingPrim deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 
 // variables for gravity estimation
-mpud::float_axes_t GravIMU;
-mpud::float_axes_t gravISUNEDBODY;
+// mpud::float_axes_t GravIMU deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
+// mpud::float_axes_t gravISUNEDBODY deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 
 // installation and calibration variables
 // mpud::float_axes_t currentAccelBias deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
 // mpud::float_axes_t currentAccelGain deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
-mpud::float_axes_t GroundGyroBias;
-mpud::float_axes_t NewGroundGyroBias;
+// mpud::float_axes_t GroundGyroBias deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
+// mpud::float_axes_t NewGroundGyroBias deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 // get installation parameters tilt, sway, distCG
 // compute trigonometry
 // float DistCGVario deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
@@ -344,17 +344,17 @@ static float deltaWbS = 0.0;
 static float WbPrimS = 0.0;
 static float WbFS = 0.0;
 //static float UbiPrim = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
-float UbiPrim = 0.0;
+// float UbiPrim deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 //static float VbiPrim = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
-float VbiPrim = 0.0;
+// float VbiPrim deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 //static float WbiPrim = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
-float WbiPrim = 0.0;
+// float WbiPrim deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 
 // float opt_TE deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
 
 // float Mahonykp deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
 // float MagdwickBeta deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
-float CurrentBeta;
+// float CurrentBeta deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 
 static int32_t cur_gyro_bias[3];
 
@@ -396,11 +396,11 @@ float Allyvel2D;
 
 bool LABtest = false; // LAB switch to limit to one ground bias evaluation
 float localGravity = 9.807; // local gravity used during accel calibration. Value is entered using BT $CAL command
-uint16_t BIAS_Init = 0; // Bias initialization status (0= no init, n = nth bias calculation
+// uint16_t BIAS_Init deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 float Bias_AoB = 0.0;
 
 //static float GRAVITY = 9.807; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
-float GRAVITY = 9.807;
+// float GRAVITY deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 
 float DPraw = 0.0;
 float PSraw = 0.0;
@@ -433,12 +433,12 @@ float alphaEnergy;
 float betaEnergy;
 // float PeriodVelbi deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
 // float LastPeriodVelbi deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
-float fcVelbi1;
-float fcVelbi2;
-float fcVelbi_v_1;
-float fcVelbi_v_2;
-float fcVelbi_w_1;
-float fcVelbi_w_2;
+// float fcVelbi1 deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
+// float fcVelbi2 deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
+// float fcVelbi_v_1 deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
+// float fcVelbi_v_2 deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
+// float fcVelbi_w_1 deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
+// float fcVelbi_w_2 deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 
 // float ALTbiN deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
 // float TASbiN deplace dans FusionParams (FusionCore.h), instance fusParams dans FusionCore.cpp (etape 3c.1, 09/12/2026)
@@ -448,11 +448,11 @@ float fcVelbi_w_2;
 
 
 //static float Ubi = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
-float Ubi = 0.0;
+// float Ubi deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 //static float Vbi = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
-float Vbi = 0.0;
+// float Vbi deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 //static float Wbi = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.1, 09/12/2026)
-float Wbi = 0.0;
+// float Wbi deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 //static float Vxbi = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.2, 09/12/2026)
 float Vxbi = 0.0;
 //static float Vybi = 0.0; // static retire : partage avec FusionCore.cpp (etape 3a.3.2, 09/12/2026)
@@ -522,20 +522,20 @@ extern UbloxGnssDecoder s2UbloxGnssDecoder;
 #include "FusionFilters.h"
 
 // alpha beta class for gyros
-AlphaBeta gyroNEDx, gyroNEDy, gyroNEDz;
+// AlphaBeta gyroNEDx, gyroNEDy, gyroNEDz deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 
 // alpha beta class for accels
-AlphaBeta accelNEDBODYx, accelNEDBODYy, accelNEDBODYz;
-float accelNEDBODYzNorm;
+// AlphaBeta accelNEDBODYx, accelNEDBODYy, accelNEDBODYz deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
+// float accelNEDBODYzNorm deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 
 // alpha beta class for gyro and accel module
-AlphaBeta GyroModule, AccelModule;
+// AlphaBeta GyroModule, AccelModule deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 
 // alpha beta filters classes for AHRS roll and pitch
-AlphaBeta RollAHRS, PitchAHRS;
+// AlphaBeta RollAHRS, PitchAHRS deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 
 // alpha beta class for kinetic accels
-AlphaBeta UiPrimF, ViPrimF, WiPrimF;
+// AlphaBeta UiPrimF, ViPrimF, WiPrimF deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 
 // alpha beta filters classes for GNSS vector coordinates
 // AlphaBeta GnssVx, GnssVy, GnssVz deplace dans FusionAirIn (FusionCore.h), instance fusAirIn dans FusionCore.cpp (etape 3c.2, 09/12/2026)
@@ -559,7 +559,7 @@ AlphaBeta OATemp;
 LowPassFilter TotalEnergy, AverageTotalEnergy;
 
 // declare low pass filter for GyroBiasx,y and z
-LowPassFilter GyroBiasx, GyroBiasy, GyroBiasz;
+// LowPassFilter GyroBiasx, GyroBiasy, GyroBiasz deplace dans FusionState (FusionCore.h), instance fusState dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
 
 // declare low pass filters for motor glider
 LowPassFilter AccelMotor1, AccelMotor2;
@@ -578,7 +578,8 @@ LowPassFilter ALTbiLP, TASbiLP;
 
 // declare SetGet class to reduce read write conflicts between tasks
 //SetGet statP, teP, dynP, TAS, TASbi, AoA, AoB, gyroCorrx; // statP (fusAirIn), dynP (fusAirIn) deplace(s) dans FusionCore.cpp (etape 3c.2, 09/12/2026)
-SetGet teP, TAS, TASbi, AoA, AoB, gyroCorrx;
+//SetGet teP, TAS, TASbi, AoA, AoB, gyroCorrx; // TASbi (fusState), gyroCorrx (fusState) deplace(s) dans FusionCore.cpp (etape 3c.3a, 10/12/2026)
+SetGet teP, TAS, AoA, AoB;
 
 // [3a.3.1] #define GYRO_FS deplace dans FusionCore.h (09/12/2026)
 

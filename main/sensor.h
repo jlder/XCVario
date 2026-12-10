@@ -207,6 +207,9 @@ extern float Allyvel3D;
 extern float Allyvel2D;
 // MOD#5 add Allystar TAU1201 velocity
 
-extern float accelNEDBODYzNorm;
+//extern float accelNEDBODYzNorm; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float & accelNEDBODYzNorm;
+// BIAS_Init : lu par la tache d'affichage de sensor.cpp avant #include "FusionCore.h" (etape 3c.3a, 10/12/2026)
+extern uint16_t & BIAS_Init;
 
 #endif

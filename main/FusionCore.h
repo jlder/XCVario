@@ -91,47 +91,158 @@ struct FusionAirIn {
 };
 extern FusionAirIn fusAirIn;
 
+// Etape 3c.3a (10/12/2026) : etat IMU de la fusion (filtres, attitude, quaternion, vitesses
+// baro-inertielles, biais et gravite sol) regroupe dans une structure. L'etat Air y sera
+// ajoute en 3c.3b. Valeurs initiales identiques aux anciennes definitions de sensor.cpp.
+// Les anciens noms restent valables : references sur les membres (definies dans FusionCore.cpp).
+struct FusionState {
+	float GyroModulePrimLevel = 0.0;
+	float AccelModulePrimLevel = 0.0;
+	float DynPeriodVelbi = 8.0;
+	float GravModuleLP = 0.0;
+	mpud::float_axes_t PrevaccelISUNEDMPU;
+	mpud::float_axes_t accelISUNEDBODY;
+	mpud::float_axes_t gyroRPS;
+	mpud::float_axes_t PrevgyroRPS;
+	mpud::float_axes_t gyroISUNEDMPU;
+	mpud::float_axes_t gyroISUNEDBODY;
+	mpud::float_axes_t gyroCorr;
+	float GravityModule = 0.0;
+	float AccelGravModuleFilt = 0.0;
+	int32_t gyrobiastemptimer = 0;
+	float Pitch = 0.0;
+	float Roll = 0.0;
+	float RollModule = 0.0;
+	float RollModuleLevel = 0.0;
+	float Yaw = 0.0;
+	float q0 = 1.0;
+	float q1 = 0.0;
+	float q2 = 0.0;
+	float q3 = 0.0;
+	float BiasQuatGx = 0.0;
+	float BiasQuatGy = 0.0;
+	float BiasQuatGz = 0.0;
+	float cosRoll = 1.0;
+	float sinRoll = 0.0;
+	float cosPitch = 1.0;
+	float sinPitch = 0.0;
+	float UiPrim = 0.0;
+	float ViPrim = 0.0;
+	float WiPrim = 0.0;
+	float TASbiSquare = 0.0;
+	float GnssTrack; // MOD#4 gyro bias
+	float PseudoHeadingPrim; // MOD#4 gyro bias
+	mpud::float_axes_t GravIMU;
+	mpud::float_axes_t gravISUNEDBODY;
+	mpud::float_axes_t GroundGyroBias;
+	mpud::float_axes_t NewGroundGyroBias;
+	float UbiPrim = 0.0;
+	float VbiPrim = 0.0;
+	float WbiPrim = 0.0;
+	float CurrentBeta;
+	uint16_t BIAS_Init = 0; // Bias initialization status (0= no init, n = nth bias calculation
+	float GRAVITY = 9.807;
+	float fcVelbi1;
+	float fcVelbi2;
+	float fcVelbi_v_1;
+	float fcVelbi_v_2;
+	float fcVelbi_w_1;
+	float fcVelbi_w_2;
+	float Ubi = 0.0;
+	float Vbi = 0.0;
+	float Wbi = 0.0;
+	AlphaBeta gyroNEDx;
+	AlphaBeta gyroNEDy;
+	AlphaBeta gyroNEDz;
+	AlphaBeta accelNEDBODYx;
+	AlphaBeta accelNEDBODYy;
+	AlphaBeta accelNEDBODYz;
+	float accelNEDBODYzNorm;
+	AlphaBeta GyroModule;
+	AlphaBeta AccelModule;
+	AlphaBeta RollAHRS;
+	AlphaBeta PitchAHRS;
+	AlphaBeta UiPrimF;
+	AlphaBeta ViPrimF;
+	AlphaBeta WiPrimF;
+	LowPassFilter GyroBiasx;
+	LowPassFilter GyroBiasy;
+	LowPassFilter GyroBiasz;
+	SetGet TASbi;
+	SetGet gyroCorrx;
+};
+extern FusionState fusState;
+
 // Variables de sensor.cpp utilisees par FusionCore.cpp.
 // Celles deja declarees dans sensor.h ou Attitude.h ne sont pas repetees.
-extern float              AccelGravModuleFilt;  // static retire dans sensor.cpp
-extern float              BiasQuatGx;  // static retire dans sensor.cpp
-extern float              BiasQuatGy;  // static retire dans sensor.cpp
-extern float              BiasQuatGz;  // static retire dans sensor.cpp
-extern float              GRAVITY;  // static retire dans sensor.cpp
-extern float              GravityModule;  // static retire dans sensor.cpp
-extern float              Pitch;  // static retire dans sensor.cpp
+//extern float              AccelGravModuleFilt;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             AccelGravModuleFilt;  // static retire dans sensor.cpp
+//extern float              BiasQuatGx;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             BiasQuatGx;  // static retire dans sensor.cpp
+//extern float              BiasQuatGy;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             BiasQuatGy;  // static retire dans sensor.cpp
+//extern float              BiasQuatGz;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             BiasQuatGz;  // static retire dans sensor.cpp
+//extern float              GRAVITY;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             GRAVITY;  // static retire dans sensor.cpp
+//extern float              GravityModule;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             GravityModule;  // static retire dans sensor.cpp
+//extern float              Pitch;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             Pitch;  // static retire dans sensor.cpp
 extern float              Rhocorr;  // static retire dans sensor.cpp
-extern float              Roll;  // static retire dans sensor.cpp
-extern float              RollModule;  // static retire dans sensor.cpp
-extern float              RollModuleLevel;  // static retire dans sensor.cpp
-extern float              TASbiSquare;  // static retire dans sensor.cpp
-extern float              Ubi;  // static retire dans sensor.cpp
-extern float              UbiPrim;  // static retire dans sensor.cpp
-extern float              UiPrim;  // static retire dans sensor.cpp
-extern float              Vbi;  // static retire dans sensor.cpp
-extern float              VbiPrim;  // static retire dans sensor.cpp
-extern float              ViPrim;  // static retire dans sensor.cpp
-extern float              Wbi;  // static retire dans sensor.cpp
-extern float              WbiPrim;  // static retire dans sensor.cpp
-extern float              WiPrim;  // static retire dans sensor.cpp
-extern float              Yaw;  // static retire dans sensor.cpp
-extern float              cosPitch;  // static retire dans sensor.cpp
-extern float              cosRoll;  // static retire dans sensor.cpp
+//extern float              Roll;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             Roll;  // static retire dans sensor.cpp
+//extern float              RollModule;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             RollModule;  // static retire dans sensor.cpp
+//extern float              RollModuleLevel;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             RollModuleLevel;  // static retire dans sensor.cpp
+//extern float              TASbiSquare;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             TASbiSquare;  // static retire dans sensor.cpp
+//extern float              Ubi;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             Ubi;  // static retire dans sensor.cpp
+//extern float              UbiPrim;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             UbiPrim;  // static retire dans sensor.cpp
+//extern float              UiPrim;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             UiPrim;  // static retire dans sensor.cpp
+//extern float              Vbi;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             Vbi;  // static retire dans sensor.cpp
+//extern float              VbiPrim;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             VbiPrim;  // static retire dans sensor.cpp
+//extern float              ViPrim;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             ViPrim;  // static retire dans sensor.cpp
+//extern float              Wbi;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             Wbi;  // static retire dans sensor.cpp
+//extern float              WbiPrim;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             WbiPrim;  // static retire dans sensor.cpp
+//extern float              WiPrim;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             WiPrim;  // static retire dans sensor.cpp
+//extern float              Yaw;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             Yaw;  // static retire dans sensor.cpp
+//extern float              cosPitch;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             cosPitch;  // static retire dans sensor.cpp
+//extern float              cosRoll;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             cosRoll;  // static retire dans sensor.cpp
 //extern float              dtGyr;  // static retire dans sensor.cpp // remplace par une reference sur fusImuIn (etape 3c.2, 09/12/2026)
 extern float &             dtGyr;  // static retire dans sensor.cpp
 //extern int64_t            gyroTime;  // static retire dans sensor.cpp // remplace par une reference sur fusImuIn (etape 3c.2, 09/12/2026)
 extern int64_t &           gyroTime;  // static retire dans sensor.cpp
-extern int32_t            gyrobiastemptimer;  // static retire dans sensor.cpp
+//extern int32_t            gyrobiastemptimer;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern int32_t &           gyrobiastemptimer;  // static retire dans sensor.cpp
 //extern int64_t            prevgyroTime;  // static retire dans sensor.cpp // remplace par une reference sur fusImuIn (etape 3c.2, 09/12/2026)
 extern int64_t &           prevgyroTime;  // static retire dans sensor.cpp
-extern float              sinPitch;  // static retire dans sensor.cpp
-extern float              sinRoll;  // static retire dans sensor.cpp
+//extern float              sinPitch;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             sinPitch;  // static retire dans sensor.cpp
+//extern float              sinRoll;  // static retire dans sensor.cpp // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             sinRoll;  // static retire dans sensor.cpp
 extern char               str[500];  // static retire dans sensor.cpp
-extern AlphaBeta          AccelModule;
-extern float              AccelModulePrimLevel;
+//extern AlphaBeta          AccelModule; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern AlphaBeta &         AccelModule;
+//extern float              AccelModulePrimLevel; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             AccelModulePrimLevel;
 extern SetGet             AoA;
 extern SetGet             AoB;
-extern uint16_t           BIAS_Init;
+//extern uint16_t           BIAS_Init; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern uint16_t &          BIAS_Init;
 extern AlphaBeta          CAS;
 //extern float              CTmultCS; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
 extern float &             CTmultCS;
@@ -139,29 +250,46 @@ extern float &             CTmultCS;
 extern float &             C_S;
 //extern float              C_T; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
 extern float &             C_T;
-extern float              CurrentBeta;
+//extern float              CurrentBeta; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             CurrentBeta;
 //extern float              DistCGVario; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
 extern float &             DistCGVario;
-extern float              DynPeriodVelbi;
-extern float              GnssTrack;
+//extern float              DynPeriodVelbi; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             DynPeriodVelbi;
+//extern float              GnssTrack; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             GnssTrack;
 //extern AlphaBeta          GnssVx; // remplace par une reference sur fusAirIn (etape 3c.2, 09/12/2026)
 extern AlphaBeta &         GnssVx;
 //extern AlphaBeta          GnssVy; // remplace par une reference sur fusAirIn (etape 3c.2, 09/12/2026)
 extern AlphaBeta &         GnssVy;
-extern mpud::float_axes_t GravIMU;
-extern float              GravModuleLP;
-extern mpud::float_axes_t GroundGyroBias;
-extern LowPassFilter      GyroBiasx;
-extern LowPassFilter      GyroBiasy;
-extern LowPassFilter      GyroBiasz;
-extern AlphaBeta          GyroModule;
-extern float              GyroModulePrimLevel;
-extern mpud::float_axes_t NewGroundGyroBias;
-extern AlphaBeta          PitchAHRS;
-extern mpud::float_axes_t PrevaccelISUNEDMPU;
-extern mpud::float_axes_t PrevgyroRPS;
-extern float              PseudoHeadingPrim;
-extern AlphaBeta          RollAHRS;
+//extern mpud::float_axes_t GravIMU; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern mpud::float_axes_t & GravIMU;
+//extern float              GravModuleLP; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             GravModuleLP;
+//extern mpud::float_axes_t GroundGyroBias; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern mpud::float_axes_t & GroundGyroBias;
+//extern LowPassFilter      GyroBiasx; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern LowPassFilter &     GyroBiasx;
+//extern LowPassFilter      GyroBiasy; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern LowPassFilter &     GyroBiasy;
+//extern LowPassFilter      GyroBiasz; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern LowPassFilter &     GyroBiasz;
+//extern AlphaBeta          GyroModule; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern AlphaBeta &         GyroModule;
+//extern float              GyroModulePrimLevel; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             GyroModulePrimLevel;
+//extern mpud::float_axes_t NewGroundGyroBias; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern mpud::float_axes_t & NewGroundGyroBias;
+//extern AlphaBeta          PitchAHRS; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern AlphaBeta &         PitchAHRS;
+//extern mpud::float_axes_t PrevaccelISUNEDMPU; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern mpud::float_axes_t & PrevaccelISUNEDMPU;
+//extern mpud::float_axes_t PrevgyroRPS; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern mpud::float_axes_t & PrevgyroRPS;
+//extern float              PseudoHeadingPrim; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             PseudoHeadingPrim;
+//extern AlphaBeta          RollAHRS; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern AlphaBeta &         RollAHRS;
 //extern float              SSmultCT; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
 extern float &             SSmultCT;
 //extern float              STmultCS; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
@@ -173,36 +301,59 @@ extern float &             S_S;
 //extern float              S_T; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
 extern float &             S_T;
 extern SetGet             TAS;
-extern SetGet             TASbi;
+//extern SetGet             TASbi; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern SetGet &            TASbi;
 extern AlphaBeta          Ub;
-extern AlphaBeta          UiPrimF;
+//extern AlphaBeta          UiPrimF; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern AlphaBeta &         UiPrimF;
 extern AlphaBeta          Vb;
-extern AlphaBeta          ViPrimF;
+//extern AlphaBeta          ViPrimF; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern AlphaBeta &         ViPrimF;
 extern AlphaBeta          Wb;
-extern AlphaBeta          WiPrimF;
-extern mpud::float_axes_t accelISUNEDBODY;
-extern AlphaBeta          accelNEDBODYx;
-extern AlphaBeta          accelNEDBODYy;
-extern AlphaBeta          accelNEDBODYz;
+//extern AlphaBeta          WiPrimF; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern AlphaBeta &         WiPrimF;
+//extern mpud::float_axes_t accelISUNEDBODY; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern mpud::float_axes_t & accelISUNEDBODY;
+//extern AlphaBeta          accelNEDBODYx; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern AlphaBeta &         accelNEDBODYx;
+//extern AlphaBeta          accelNEDBODYy; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern AlphaBeta &         accelNEDBODYy;
+//extern AlphaBeta          accelNEDBODYz; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern AlphaBeta &         accelNEDBODYz;
 //extern mpud::float_axes_t currentAccelBias; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
 extern mpud::float_axes_t & currentAccelBias;
 //extern mpud::float_axes_t currentAccelGain; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
 extern mpud::float_axes_t & currentAccelGain;
-extern float              fcVelbi1;
-extern float              fcVelbi2;
-extern float              fcVelbi_v_1;
-extern float              fcVelbi_v_2;
-extern float              fcVelbi_w_1;
-extern float              fcVelbi_w_2;
-extern mpud::float_axes_t gravISUNEDBODY;
-extern mpud::float_axes_t gyroCorr;
-extern SetGet             gyroCorrx;
-extern mpud::float_axes_t gyroISUNEDBODY;
-extern mpud::float_axes_t gyroISUNEDMPU;
-extern AlphaBeta          gyroNEDx;
-extern AlphaBeta          gyroNEDy;
-extern AlphaBeta          gyroNEDz;
-extern mpud::float_axes_t gyroRPS;
+//extern float              fcVelbi1; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             fcVelbi1;
+//extern float              fcVelbi2; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             fcVelbi2;
+//extern float              fcVelbi_v_1; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             fcVelbi_v_1;
+//extern float              fcVelbi_v_2; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             fcVelbi_v_2;
+//extern float              fcVelbi_w_1; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             fcVelbi_w_1;
+//extern float              fcVelbi_w_2; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float &             fcVelbi_w_2;
+//extern mpud::float_axes_t gravISUNEDBODY; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern mpud::float_axes_t & gravISUNEDBODY;
+//extern mpud::float_axes_t gyroCorr; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern mpud::float_axes_t & gyroCorr;
+//extern SetGet             gyroCorrx; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern SetGet &            gyroCorrx;
+//extern mpud::float_axes_t gyroISUNEDBODY; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern mpud::float_axes_t & gyroISUNEDBODY;
+//extern mpud::float_axes_t gyroISUNEDMPU; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern mpud::float_axes_t & gyroISUNEDMPU;
+//extern AlphaBeta          gyroNEDx; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern AlphaBeta &         gyroNEDx;
+//extern AlphaBeta          gyroNEDy; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern AlphaBeta &         gyroNEDy;
+//extern AlphaBeta          gyroNEDz; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern AlphaBeta &         gyroNEDz;
+//extern mpud::float_axes_t gyroRPS; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern mpud::float_axes_t & gyroRPS;
 
 // Etape 3a.3.2 : variables de sensor.cpp utilisees en plus par FusionAirInit() et FusionAirStep()
 extern AlphaBeta     ALT;

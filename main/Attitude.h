@@ -14,10 +14,14 @@
 #define ATTITUDE_H
 
 // quaternion d'attitude, defini dans sensor.cpp
-extern float q0;
-extern float q1;
-extern float q2;
-extern float q3;
+//extern float q0; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float & q0;
+//extern float q1; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float & q1;
+//extern float q2; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float & q2;
+//extern float q3; // remplace par une reference sur fusState (etape 3c.3a, 10/12/2026)
+extern float & q3;
 
 // gain de Mahony, defini dans sensor.cpp (deja declare dans sensor.h)
 //extern float Mahonykp; // remplace par une reference sur fusParams (etape 3c.1, 09/12/2026)
